@@ -2,18 +2,18 @@
   <BvnContainer id="home" class="full-height">
     <BvnRow class="text-center">
       <BvnCol>
-        <b-carousel
+        <BvnCarousel
           id="carousel-header"
           background="#ababab"
           img-width="1024"
           img-height="480"
           style="text-shadow: 3px 3px 3px #000;"
         >
-          <b-carousel-slide :img-src="headerImage">
+          <BvnCarouselSlide :img-src="headerImage">
             <h1>{{ $t("home.title") }}</h1>
             <h5><i>{{ $t("home.subtitle") }}</i></h5>
-          </b-carousel-slide>
-        </b-carousel>
+          </BvnCarouselSlide>
+        </BvnCarousel>
       </BvnCol>
     </BvnRow>
     <br>
@@ -65,10 +65,15 @@
 <script>
 import { BAlert as BvnAlert } from 'bootstrap-vue-next/components/BAlert';
 import {
+  BCarousel as BvnCarousel,
+  BCarouselSlide as BvnCarouselSlide
+} from 'bootstrap-vue-next/components/BCarousel';
+import {
   BContainer as BvnContainer,
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
+import { useProvideDefaults } from 'bootstrap-vue-next/composables/useProvideDefaults';
 import ActionSender from '../services/ActionSender';
 
 import HeaderImage from '../assets/image01.jpg';
@@ -76,7 +81,12 @@ import HeaderImage from '../assets/image01.jpg';
 export default {
   name: 'home',
 
-  components: { BvnAlert, BvnContainer, BvnRow, BvnCol },
+  components: { BvnAlert, BvnContainer, BvnRow, BvnCol, BvnCarousel, BvnCarouselSlide },
+
+  setup() {
+    // Preserve responsive sizing for the carousel slide's internal BImg.
+    useProvideDefaults({ BImg: { fluid: true } }, true);
+  },
 
   data() {
     return {
