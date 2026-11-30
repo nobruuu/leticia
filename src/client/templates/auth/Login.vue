@@ -2,7 +2,7 @@
     <BvnContainer>
     <BvnRow>
       <BvnCol cols="8" offset="2">
-        <b-card>
+        <BvnCard>
           <img
             id="profile-img"
             src="//ssl.gstatic.com/accounts/ui/avatar_2x.png"
@@ -56,7 +56,7 @@
               </div>
             </div>
           </b-form>
-        </b-card>
+        </BvnCard>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
@@ -115,6 +115,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -126,7 +127,7 @@ import User from '../../models/User';
 
 export default {
   name: 'Login',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard },
   data() {
     return {
       user: new User('', '', ''),

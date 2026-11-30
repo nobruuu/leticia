@@ -2,7 +2,7 @@
   <BvnContainer>
     <BvnRow>
       <BvnCol cols="8" offset="2">
-        <b-card>
+        <BvnCard>
           <BvnRow align-h="center">
             <BvnCol>
               <div class="text-center">
@@ -46,7 +46,7 @@
               </BvnRow>
             </BvnCol>
           </BvnRow>
-        </b-card>
+        </BvnCard>
         <BvnRow class="text-center">
           <BvnCol>
             <b-button variant="link" to="/">
@@ -60,6 +60,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -74,7 +75,7 @@ import ActionSender from '../../services/ActionSender';
 
 export default {
   name: 'OAuth',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard },
   data() {
     return {
       user: new User('', '', ''),
