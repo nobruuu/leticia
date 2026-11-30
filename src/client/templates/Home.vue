@@ -46,7 +46,7 @@
       <BvnCol>
         <BvnRow align-h="center">
           <BvnButtonGroup>
-            <b-button to="oauth" variant="info">{{ $t("home.participate") }}</b-button>
+            <BvnButton to="oauth" variant="info" target="_self" :role="null">{{ $t("home.participate") }}</BvnButton>
           </BvnButtonGroup>
         </BvnRow>
         <br>
@@ -64,7 +64,7 @@
 
 <script>
 import { BAlert as BvnAlert } from 'bootstrap-vue-next/components/BAlert';
-import { BButtonGroup as BvnButtonGroup } from 'bootstrap-vue-next/components/BButton';
+import { BButton as BvnButton, BButtonGroup as BvnButtonGroup } from 'bootstrap-vue-next/components/BButton';
 import {
   BCarousel as BvnCarousel,
   BCarouselSlide as BvnCarouselSlide
@@ -82,7 +82,7 @@ import HeaderImage from '../assets/image01.jpg';
 export default {
   name: 'home',
 
-  components: { BvnAlert, BvnButtonGroup, BvnContainer, BvnRow, BvnCol, BvnCarousel, BvnCarouselSlide },
+  components: { BvnAlert, BvnButton, BvnButtonGroup, BvnContainer, BvnRow, BvnCol, BvnCarousel, BvnCarouselSlide },
 
   setup() {
     // Preserve responsive sizing for the carousel slide's internal BImg.
