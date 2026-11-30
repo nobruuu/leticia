@@ -1,7 +1,7 @@
 <template>
-  <b-container>
-    <b-row>
-      <b-col cols="8" offset="2">
+  <BvnContainer>
+    <BvnRow>
+      <BvnCol cols="8" offset="2">
         <b-card>
           <img
             id="profile-img"
@@ -57,12 +57,17 @@
             </div>
           </b-form>
         </b-card>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import User from '../../models/User';
@@ -71,6 +76,7 @@ import * as Constants from '../../services/Constants';
 
 export default {
   name: 'Register',
+  components: { BvnContainer, BvnRow, BvnCol },
   data() {
     return {
       user: new User('', '', ''),
