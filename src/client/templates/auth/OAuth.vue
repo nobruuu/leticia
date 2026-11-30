@@ -19,29 +19,29 @@
             <BvnCol>
               <BvnRow>
                 <BvnCol>
-                  <b-button block variant="danger" @click="googleLogin" v-if="enableGoogleLogin">
+                  <BvnButton class="btn-block" variant="danger" @click="googleLogin" v-if="enableGoogleLogin">
                     <font-awesome-icon :icon="['fab', 'google']"></font-awesome-icon>
                     {{ $t("oauth.googleLogin") }}
-                  </b-button>
-                  <b-button block variant="primary" @click="facebookLogin" v-if="enableFacebookLogin">
+                  </BvnButton>
+                  <BvnButton class="btn-block" variant="primary" @click="facebookLogin" v-if="enableFacebookLogin">
                     <font-awesome-icon :icon="['fab', 'facebook']"></font-awesome-icon>
                     {{ $t("oauth.facebookLogin") }}
-                  </b-button>
+                  </BvnButton>
                 </BvnCol>
               </BvnRow>
               <br>
               <BvnRow v-if="enableEmailLogin">
                 <BvnCol>
-                  <b-button block variant="info" to="register">
+                  <BvnButton class="btn-block" variant="info" to="register" target="_self" :role="null">
                     <font-awesome-icon :icon="['fas', 'envelope']"></font-awesome-icon>
                     {{ $t("oauth.register") }}
-                  </b-button>
+                  </BvnButton>
                 </BvnCol>
                 <BvnCol>
-                  <b-button block variant="info" to="login">
+                  <BvnButton class="btn-block" variant="info" to="login" target="_self" :role="null">
                     <font-awesome-icon :icon="['fas', 'sign-in-alt']"></font-awesome-icon>
                     {{ $t("oauth.login") }}
-                  </b-button>
+                  </BvnButton>
                 </BvnCol>
               </BvnRow>
             </BvnCol>
@@ -49,9 +49,9 @@
         </BvnCard>
         <BvnRow class="text-center">
           <BvnCol>
-            <b-button variant="link" to="/">
+            <BvnButton variant="link" to="/" target="_self" :role="null">
               {{ $t("oauth.backButton") }}
-            </b-button>
+            </BvnButton>
           </BvnCol>
         </BvnRow>
       </BvnCol>
@@ -60,6 +60,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -75,7 +76,7 @@ import ActionSender from '../../services/ActionSender';
 
 export default {
   name: 'OAuth',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton },
   data() {
     return {
       user: new User('', '', ''),

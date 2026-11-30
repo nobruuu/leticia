@@ -52,7 +52,7 @@
               </div>
               <!-- Submit -->
               <div class="form-group">
-                <b-button block type="submit" variant="success">{{ $t("emailAuth.submitLogin") }}</b-button>
+                <BvnButton class="btn-block" type="submit" variant="success">{{ $t("emailAuth.submitLogin") }}</BvnButton>
               </div>
             </div>
           </b-form>
@@ -115,6 +115,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -127,7 +128,7 @@ import User from '../../models/User';
 
 export default {
   name: 'Login',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton },
   data() {
     return {
       user: new User('', '', ''),
