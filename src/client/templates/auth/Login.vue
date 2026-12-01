@@ -12,7 +12,7 @@
             <h3>{{ $t("emailAuth.loginTitle") }}</h3>
           </div>
           <br>
-          <b-form name="login-form" @submit.prevent="handleLogin">
+          <BvnForm name="login-form" @submit.native.prevent="handleLogin">
             <div>
               <!-- Email -->
               <div id="login-email">
@@ -55,7 +55,7 @@
                 <BvnButton class="btn-block" type="submit" variant="success">{{ $t("emailAuth.submitLogin") }}</BvnButton>
               </div>
             </div>
-          </b-form>
+          </BvnForm>
         </BvnCard>
       </BvnCol>
     </BvnRow>
@@ -122,13 +122,14 @@ import {
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import Axios from 'axios';
 
 import User from '../../models/User';
 
 export default {
   name: 'Login',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton, BvnForm },
   data() {
     return {
       user: new User('', '', ''),

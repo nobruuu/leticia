@@ -12,7 +12,7 @@
             <h3>{{ $t("emailAuth.registerTitle") }}</h3>
           </div>
           <br>
-          <b-form name="register-form" @submit.prevent="handleRegister">
+          <BvnForm name="register-form" @submit.native.prevent="handleRegister">
             <div>
               <!-- Email -->
               <div id="register-email">
@@ -55,7 +55,7 @@
                 <BvnButton class="btn-block" type="submit" variant="success">{{ $t("emailAuth.submitRegister") }}</BvnButton>
               </div>
             </div>
-          </b-form>
+          </BvnForm>
         </BvnCard>
       </BvnCol>
     </BvnRow>
@@ -70,6 +70,7 @@ import {
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import Axios from 'axios';
 
 import User from '../../models/User';
@@ -78,7 +79,7 @@ import * as Constants from '../../services/Constants';
 
 export default {
   name: 'Register',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton, BvnForm },
   data() {
     return {
       user: new User('', '', ''),
