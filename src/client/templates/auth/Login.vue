@@ -21,12 +21,12 @@
                   <span class="form-asterisk">*</span>
                 </div>
                 <div>
-                  <b-form-input
+                  <BvnFormInput
                     id="login-email"
                     v-model="form.email"
                     type="email"
                     required>
-                  </b-form-input>
+                  </BvnFormInput>
                 </div>
                 <br>
               </div>
@@ -37,12 +37,12 @@
                   <span class="form-asterisk">*</span>
                 </div>
                 <div>
-                  <b-form-input
+                  <BvnFormInput
                     id="input-password"
                     v-model="form.password"
                     type="password"
                     required>
-                  </b-form-input>
+                  </BvnFormInput>
                 </div>
                 <br>
               </div>
@@ -123,13 +123,26 @@ import {
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import Axios from 'axios';
 
 import User from '../../models/User';
 
 export default {
   name: 'Login',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton, BvnForm },
+  components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
+    BvnCard,
+    BvnButton,
+    BvnForm,
+    BvnFormInput: {
+      ...BvnFormInput,
+      // Keep the Vue 3 model contract while the app runs in compat mode.
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false }
+    }
+  },
   data() {
     return {
       user: new User('', '', ''),
