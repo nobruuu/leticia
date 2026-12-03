@@ -1,11 +1,11 @@
 <template>
-  <b-container id="user-hub">
-    <b-row>
+  <BvnContainer id="user-hub">
+    <BvnRow>
       <h1>{{ $t("userHub.title") }}</h1>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row>
-      <b-col>
+    <BvnRow>
+      <BvnCol>
         {{ $t("userHub.completedPerc") }}:
         <b-progress :max="100" height="2rem">
           <b-progress-bar :value="completedPerc">
@@ -14,18 +14,23 @@
             </i18n-t>
           </b-progress-bar>
         </b-progress>
-      </b-col>
-    </b-row>
+      </BvnCol>
+    </BvnRow>
     <br>
-    <b-row class="text-center">
-      <b-col>
+    <BvnRow class="text-center">
+      <BvnCol>
         <b-button @click="resumeStudy" variant="success">{{ $t("userHub.goButton") }}</b-button>            
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import * as Constants from '../../services/Constants';
@@ -35,6 +40,7 @@ import { stopChallengeCoordinator } from '../../modules/challengeCoordinator';
 
 export default {
   name: 'UserHub',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return { resuming: false };

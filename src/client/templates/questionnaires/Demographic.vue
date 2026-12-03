@@ -1,10 +1,10 @@
 <template>
-  <b-container>
-    <b-row>
+  <BvnContainer>
+    <BvnRow>
       <h2>{{ $t("demographic.title") }}</h2>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row>
+    <BvnRow>
       <b-form id="demographic" @submit="submitDemographic">
         <!-- Example -->
         <!--
@@ -362,24 +362,29 @@
           <br>
         </div>
         <!-- Submit -->
-        <b-row>
-          <b-col class="text-right">
+        <BvnRow>
+          <BvnCol class="text-right">
             <b-button type="submit" variant="success">
               {{ $t("demographic.submitButtton") }}
             </b-button>
-          </b-col>
-        </b-row>
+          </BvnCol>
+        </BvnRow>
       </b-form>
-    </b-row>
+    </BvnRow>
     <br>
     <!--
     <hr>
     <pre>{{ form }}</pre>
     -->
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 import { ModelSelect } from 'vue-search-select';
 
@@ -393,6 +398,7 @@ import Cities from '../../assets/cities-CL.json';
 
 export default {
   name: 'demographic',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return {

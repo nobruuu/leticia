@@ -1,30 +1,30 @@
 <template>
-  <b-container>
-    <b-row>
-      <b-col>
+  <BvnContainer>
+    <BvnRow>
+      <BvnCol>
         <div>
           <h1>{{ $t("informedConsent.title") }}</h1>
         </div>
         <div>
           {{ $t("informedConsent.instructions1") }}
         </div>
-      </b-col>
-    </b-row>
+      </BvnCol>
+    </BvnRow>
     <br>
-    <b-row>
+    <BvnRow>
       <b-embed type="iframe" :src="consentDocument"></b-embed>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row>
-      <b-col>
+    <BvnRow>
+      <BvnCol>
         <div>
           {{ $t("informedConsent.instructions2") }}
         </div>
         <br>
         <b-form id="exit-survey" @submit="acceptConsent">
           <!-- Questions -->
-          <b-row>
-            <b-col>
+          <BvnRow>
+            <BvnCol>
               <!-- Name -->
               <div class="zero-margin">
                 <div>
@@ -70,30 +70,35 @@
                   <span class="form-asterisk">*</span>
                 </b-form-checkbox>
               </div>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
           <br>
           <!-- Buttons -->
-          <b-row>
-            <b-col cols="4" offset="2" class="text-center">
+          <BvnRow>
+            <BvnCol cols="4" offset="2" class="text-center">
               <b-button block to="/" variant="link">{{ $t("informedConsent.backButton") }}</b-button>
-            </b-col>
-            <b-col cols="4" class="text-center">
+            </BvnCol>
+            <BvnCol cols="4" class="text-center">
               <b-button block type="submit" variant="success">{{ $t("informedConsent.continueButton") }}</b-button>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
         </b-form>
-      </b-col>
-    </b-row>
+      </BvnCol>
+    </BvnRow>
     <br>
     <!--
     <hr>
     <pre>{{ form }}</pre>
     -->
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import * as Constants from '../services/Constants';
@@ -105,6 +110,7 @@ const API_URL = `${Constants.backendApiUrl}`;
 
 export default {
   name: 'informed-consent',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return {

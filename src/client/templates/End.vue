@@ -1,7 +1,7 @@
 <template>
-  <b-container>
-    <b-row class="text-center" align-v="center">
-      <b-col>
+  <BvnContainer>
+    <BvnRow class="text-center" align-v="center">
+      <BvnCol>
         <b-carousel
           id="carousel-header"
           background="#ababab"
@@ -13,16 +13,22 @@
             <h1>{{ $t("end.message") }}</h1>
           </b-carousel-slide>
         </b-carousel>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import HeaderImage from '../assets/image05.jpg';
 
 export default {
   name: 'end',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return {

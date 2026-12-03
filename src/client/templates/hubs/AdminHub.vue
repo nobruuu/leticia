@@ -1,14 +1,14 @@
 <template>
-  <b-container id="admin-hub">
-    <b-row>
+  <BvnContainer id="admin-hub">
+    <BvnRow>
       <h1>Admin Hub</h1>
-    </b-row>
-    <b-row>
-      <b-col>
-        <b-row>
+    </BvnRow>
+    <BvnRow>
+      <BvnCol>
+        <BvnRow>
           <h2>Short Challenge Stages</h2>
-        </b-row>
-        <b-row>
+        </BvnRow>
+        <BvnRow>
           <b-button-group vertical>
             <b-button @click="simulateLogin">Simulate Login</b-button>
             <b-button to="consent">Informed Consent</b-button>
@@ -20,30 +20,36 @@
             <b-button to="short-challenge">Short Challenge</b-button>
             <b-button to="consent">Full Short Challenge</b-button>
           </b-button-group>
-        </b-row>
-      </b-col>
-      <b-col>
-        <b-row>
+        </BvnRow>
+      </BvnCol>
+      <BvnCol>
+        <BvnRow>
           <h2>Extended Challenge Stages</h2>
-        </b-row>
-        <b-row>
+        </BvnRow>
+        <BvnRow>
           <b-button-group vertical>
             <b-button @click="simulateLogin">Simulate Login</b-button>
             <b-button to="/extended-challenge/search">Search</b-button>
             <b-button to="extended-challenge">Extended Challenge</b-button>
             <b-button to="consent">Full Extended Challenge</b-button>
           </b-button-group>
-        </b-row>
-      </b-col>
-    </b-row>
-  </b-container>
+        </BvnRow>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import ActionSender from '../../services/ActionSender';
 
 export default {
   name: 'AdminHub',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   computed: {
     loggedIn() {

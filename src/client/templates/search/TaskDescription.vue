@@ -1,25 +1,31 @@
 <template>
-  <b-container>
-    <b-row>
-      <b-col>
+  <BvnContainer>
+    <BvnRow>
+      <BvnCol>
         <b-card :header="currentTask.title" class="text-center">
           <b-card-text>{{ currentTask.description }}</b-card-text>
         </b-card>
-      </b-col>
-    </b-row>
+      </BvnCol>
+    </BvnRow>
     <br>
-    <b-row class="text-right">
-      <b-col>
+    <BvnRow class="text-right">
+      <BvnCol>
         <b-button @click="nextStage" variant="success">{{ $t("search.taskDescription.continueButton") }}</b-button>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import EventBus from '../../modules/eventBus';
 
 export default {
+  components: { BvnContainer, BvnRow, BvnCol },
   data() {
     return {
       currentStage: this.$store.getters.stages[this.$store.getters.stageIndex],

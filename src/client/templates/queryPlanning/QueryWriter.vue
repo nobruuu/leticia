@@ -1,38 +1,43 @@
 <template>
-  <b-container>
-    <b-row class="space-bottom">
-      <b-col>
+  <BvnContainer>
+    <BvnRow class="space-bottom">
+      <BvnCol>
         <b-card :header="task.title" class="text-center">
           <b-card-text>{{ task.description }}</b-card-text>
         </b-card>
-      </b-col>
-    </b-row>
+      </BvnCol>
+    </BvnRow>
     <br>
-    <b-row class="space-bottom">
-      <b-col>
+    <BvnRow class="space-bottom">
+      <BvnCol>
         <b-form id="query-writer" @submit="onSubmit" class="full-width">
-          <b-row v-for="q in questions" :key="q.questionId" class="zero-margin">
-            <b-col>
-              <b-row v-if="q.type==='multiquery'" class="zero-margin">
-                <b-col>
+          <BvnRow v-for="q in questions" :key="q.questionId" class="zero-margin">
+            <BvnCol>
+              <BvnRow v-if="q.type==='multiquery'" class="zero-margin">
+                <BvnCol>
                   <multiquery :props="q"></multiquery>
-                </b-col>
-              </b-row>
-            </b-col>
-          </b-row>
+                </BvnCol>
+              </BvnRow>
+            </BvnCol>
+          </BvnRow>
           <br>
-          <b-row class="zero-margin text-right">
-            <b-col>
+          <BvnRow class="zero-margin text-right">
+            <BvnCol>
               <b-button type="submit" variant="success">{{ $t("queryPlanning.queryWriter.submitButton") }}</b-button>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
         </b-form>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import * as Constants from '../../services/Constants';
@@ -48,6 +53,9 @@ export default {
   name: 'query-planning',
 
   components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
     likertscale: LikertScale,
     multiquery: MultiQuery,
     paragraph: Paragraph

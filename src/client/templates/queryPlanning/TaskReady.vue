@@ -1,25 +1,31 @@
 <template>
-  <b-container>
-    <b-row>
+  <BvnContainer>
+    <BvnRow>
       <b-card :img-src="image" img-right>
         <b-card-text>{{ $t("queryPlanning.taskReady.instructions") }}</b-card-text>
       </b-card>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row>
-      <b-col class="text-right zero-margin">
+    <BvnRow>
+      <BvnCol class="text-right zero-margin">
         <b-button type="button" variant="success" @click="nextStage">{{ $t("queryPlanning.taskReady.nextStageButton") }}</b-button>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import EventBus from '../../modules/eventBus';
 
 import Image from '../../assets/image03.jpg';
 
 export default {
+  components: { BvnContainer, BvnRow, BvnCol },
   data() {
     return {
       image: Image

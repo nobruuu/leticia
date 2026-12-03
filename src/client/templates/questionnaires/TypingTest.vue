@@ -1,7 +1,7 @@
 <template>
-  <b-container id="typing-test">
-    <b-row>
-      <b-col>
+  <BvnContainer id="typing-test">
+    <BvnRow>
+      <BvnCol>
         <div>
           <h1>{{ $t("typingTest.title") }}</h1>
         </div>
@@ -12,8 +12,8 @@
             {{ $t("typingTest.instructions[3]") }}
           </p>
         </div>
-      </b-col>
-    </b-row>
+      </BvnCol>
+    </BvnRow>
     <br>
     <b-card>
       <b-form @submit.stop.prevent>
@@ -37,8 +37,8 @@
             required
           ></b-form-input>
         </b-form-group>
-        <b-row>
-          <b-col cols="9">
+        <BvnRow>
+          <BvnCol cols="9">
             <b-progress :max="100" height="2rem">
               <b-progress-bar :value="completedPerc">
                 <i18n-t keypath="typingTest.completedBar" tag="span">
@@ -46,14 +46,14 @@
                 </i18n-t>
               </b-progress-bar>
             </b-progress>
-          </b-col>
-          <b-col v-if="!isLastSlide" cols="3" class="text-right">
+          </BvnCol>
+          <BvnCol v-if="!isLastSlide" cols="3" class="text-right">
             <b-button variant="primary" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.nextButton") }}</b-button>
-          </b-col>
-          <b-col v-if="isLastSlide" cols="3" class="text-right">
+          </BvnCol>
+          <BvnCol v-if="isLastSlide" cols="3" class="text-right">
             <b-button variant="success" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.finishButton") }}</b-button>
-          </b-col>
-        </b-row>
+          </BvnCol>
+        </BvnRow>
       </b-form>
     </b-card>
     <!--
@@ -62,10 +62,15 @@
       <pre>{{ response }}</pre>
     </b-row>
     -->
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Mark from 'mark.js';
 import StringSimilarity from 'string-similarity';   // Based on Sørensen–Dice coefficient
 // import { distance } from 'fastest-levenshtein';  // Based on Levenshtein distance
@@ -81,6 +86,7 @@ import { deepCopy, findNextWordPosition, getWordBoundsAtPosition } from '../../s
 
 export default {
   name: 'typing-test',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return {

@@ -1,55 +1,60 @@
 <template>
-  <b-container>
+  <BvnContainer>
     <div>
-      <b-row>
+      <BvnRow>
         <h2>{{ $t("taskLoadIndex.title") }}</h2>
-      </b-row>
-      <b-row>
+      </BvnRow>
+      <BvnRow>
         <div>{{ $t("taskLoadIndex.instructions") }}</div>
-      </b-row>
+      </BvnRow>
     </div>
     <br>
     <div>
-      <b-row>
+      <BvnRow>
         <b-form id="nasa-tlx" @submit="onSubmit">
           <!-- Questions -->
-          <b-row v-for="q in questions" :key="q.questionId"  class="zero-margin">
-            <b-col>
-              <b-row v-if="q.type==='input'" :id="q.questionId" class="zero-margin">
+          <BvnRow v-for="q in questions" :key="q.questionId"  class="zero-margin">
+            <BvnCol>
+              <BvnRow v-if="q.type==='input'" :id="q.questionId" class="zero-margin">
                 <inputquestion :props="q"></inputquestion>
-              </b-row>
-              <b-row v-if="q.type==='likert'" :id="q.questionId" class="zero-margin">
+              </BvnRow>
+              <BvnRow v-if="q.type==='likert'" :id="q.questionId" class="zero-margin">
                 <likertscale :props="q"></likertscale>
-              </b-row>
-              <b-row v-if="q.type==='anonlikert'" :id="q.questionId" class="zero-margin">
+              </BvnRow>
+              <BvnRow v-if="q.type==='anonlikert'" :id="q.questionId" class="zero-margin">
                 <anonlikert :props="q"></anonlikert>
-              </b-row>
-              <b-row v-if="q.type==='paragraph'" :id="q.questionId" class="zero-margin">
+              </BvnRow>
+              <BvnRow v-if="q.type==='paragraph'" :id="q.questionId" class="zero-margin">
                 <paragraph :props="q"></paragraph>
-              </b-row>
-              <b-row v-if="q.type==='multiquery'" :id="q.questionId" class="zero-margin">
+              </BvnRow>
+              <BvnRow v-if="q.type==='multiquery'" :id="q.questionId" class="zero-margin">
                 <multiquery :props="q"></multiquery>
-              </b-row>
+              </BvnRow>
               <br>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
           <!-- Submit -->
-          <b-row>
-            <b-col class="text-right">
+          <BvnRow>
+            <BvnCol class="text-right">
               <b-button type="submit" variant="success">{{ $t("taskLoadIndex.submitButtton") }}</b-button>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
         </b-form>
-      </b-row>
+      </BvnRow>
     </div>
     <!--
     <hr>
     <pre>{{ form }}</pre>
     -->
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import * as Constants from '../../services/Constants';
@@ -67,6 +72,9 @@ export default {
   name: 'nasa-tlx',
 
   components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
     likertscale: LikertScale,
     multiquery: MultiQuery,
     inputquestion: Input,

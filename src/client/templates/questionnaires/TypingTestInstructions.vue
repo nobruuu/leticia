@@ -1,10 +1,10 @@
 <template>
-  <b-container>
-    <b-row>
+  <BvnContainer>
+    <BvnRow>
       <h1>{{ $t("typingTest.titleInstructions") }}</h1>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row>
+    <BvnRow>
       <b-card :img-src="image" img-right>
         <b-card-text>
           <p>{{ $t("typingTest.instructions[0]") }}</p>
@@ -13,17 +13,22 @@
           <p>{{ $t("typingTest.instructions[3]") }}</p>
         </b-card-text>
       </b-card>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row>
-      <b-col class="text-right">
+    <BvnRow>
+      <BvnCol class="text-right">
         <b-button @click="nextStage" variant="success">{{ $t("typingTest.nextStageButton") }}</b-button>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import ActionSender from '../../services/ActionSender';
 import EventBus from '../../modules/eventBus';
 
@@ -31,6 +36,7 @@ import Image from '../../assets/image02.jpg';
 
 export default {
   name: 'typing-instructions',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return {
