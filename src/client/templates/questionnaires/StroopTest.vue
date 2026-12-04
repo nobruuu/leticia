@@ -1,5 +1,5 @@
 <template>
-  <b-container>
+  <BvnContainer>
     <div id="stroop-instructions" v-if="state==='instructions'">
       <b-card>
         <p>
@@ -31,18 +31,18 @@
         </p>
       </b-card>
       <br>
-      <b-row class="text-right">
-        <b-col>
+      <BvnRow class="text-right">
+        <BvnCol>
           <b-button @click="skipInstructions" variant="success">{{ $t("stroopTest.skipInstructionsButton") }}</b-button>
-        </b-col>
-      </b-row>
+        </BvnCol>
+      </BvnRow>
     </div>
     <div id="stroop-countdown" v-else-if="state==='countdown'">
-      <b-row class="text-center">
-        <b-col>
+      <BvnRow class="text-center">
+        <BvnCol>
           <h1>{{ countdownLabel }}</h1>
-        </b-col>
-      </b-row>
+        </BvnCol>
+      </BvnRow>
     </div>
     <div id="stroop-test" v-else-if="state==='test'">
       <b-card>
@@ -54,32 +54,37 @@
             <h1 v-if="stroopLock"><br></h1>
             <h1 v-else>{{ currentText }}</h1>
           </div>
-          <b-row>
-            <b-col cols="6" offset="3" class="text-center">
+          <BvnRow>
+            <BvnCol cols="6" offset="3" class="text-center">
               <progress-bar :val="completedPerc" max="100" bar-transition="all 0.1s linear"></progress-bar>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
           <br>
-          <b-row>
-            <b-col cols="6" offset="3" class="text-center">
+          <BvnRow>
+            <BvnCol cols="6" offset="3" class="text-center">
               <b-button variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Match')">{{ $t("stroopTest.yes") }}</b-button>
               <b-button variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Mismatch')">{{ $t("stroopTest.no") }}</b-button>
-            </b-col>
-          </b-row> 
+            </BvnCol>
+          </BvnRow>
         </b-form>
       </b-card>
     </div>
     <div id="stroop-loading" v-else>
-      <b-row class="text-center">
-        <b-col>
+      <BvnRow class="text-center">
+        <BvnCol>
           <font-awesome-icon :icon="['fas', 'spinner']" size="3x" spin></font-awesome-icon>
-        </b-col>
-      </b-row>
+        </BvnCol>
+      </BvnRow>
     </div>
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 import ProgressBar from 'vue-simple-progress';
 
@@ -94,6 +99,9 @@ const TRIALS_AMOUNT = 20;
 
 export default {
   components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
     ProgressBar
   },
 

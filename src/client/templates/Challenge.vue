@@ -1,8 +1,8 @@
 <template>
-  <b-container id="challenge">
-    <b-row>
+  <BvnContainer id="challenge">
+    <BvnRow>
       <router-view id="current-stage"></router-view>
-    </b-row>
+    </BvnRow>
     <!--
     <hr>
     <b-row>
@@ -17,10 +17,14 @@
       </div>
     </b-row>
     -->
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow
+} from 'bootstrap-vue-next/components/BContainer';
 // TODO implement generic challenge
 import Axios from 'axios';
 import { isEqual } from 'lodash';
@@ -34,6 +38,7 @@ import * as Constants from '../services/Constants';
 import { deepCopy, getObjectFromArray, isEmptyArray } from '../services/Utils';
 
 export default {
+  components: { BvnContainer, BvnRow },
   data() {
     return {
       challengePath: '/challenge',

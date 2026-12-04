@@ -1,8 +1,8 @@
 <template>
-  <b-container fluid id="extended-challenge">
-    <b-row class="full-window">
+  <BvnContainer fluid id="extended-challenge">
+    <BvnRow class="full-window">
       <router-view id="current-stage"></router-view>
-    </b-row>
+    </BvnRow>
     <!--
     <hr>
     <b-row>
@@ -17,10 +17,14 @@
       </div>
     </b-row>
     -->
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import ActionSender from '../services/ActionSender';
@@ -32,6 +36,7 @@ import * as Constants from '../services/Constants';
 import { deepCopy, isEmptyArray } from '../services/Utils';
 
 export default {
+  components: { BvnContainer, BvnRow },
   data() {
     return {
       stageOrder: [

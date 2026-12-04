@@ -1,16 +1,16 @@
 <template>
-  <b-row class="zero-margin">
-    <b-col>
-      <b-row>
+  <BvnRow class="zero-margin">
+    <BvnCol>
+      <BvnRow>
         <b>{{ props.title }} <span v-if="props.required" class="form-asterisk">*</span></b>
-      </b-row>
+      </BvnRow>
       <br>
-      <b-row>
-        <b-col>
-          <b-row v-if="props.hint" id="hint" class="help-block">
+      <BvnRow>
+        <BvnCol>
+          <BvnRow v-if="props.hint" id="hint" class="help-block">
             {{ props.hint }}
-          </b-row>
-          <b-row v-for="q in scale" :key="q.queryNum">
+          </BvnRow>
+          <BvnRow v-for="q in scale" :key="q.queryNum">
             <b-form-input
               v-model="props.answer[q.queryNum]"
               :id="`query-${props.questionId}-${q.queryNum}`"
@@ -23,19 +23,23 @@
               autocomplete="off"
               class="query-box">
             </b-form-input>
-          </b-row>
-          <b-row>
+          </BvnRow>
+          <BvnRow>
             <b-button @click="addQuery">
               {{ $t("formElements.addQuery") }}
             </b-button>
-          </b-row>
-        </b-col>
-      </b-row>
-    </b-col>
-  </b-row>
+          </BvnRow>
+        </BvnCol>
+      </BvnRow>
+    </BvnCol>
+  </BvnRow>
 </template>
 
 <script>
+import {
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import ActionSender from '../../services/ActionSender';
 import ActionHandler from '../../trackers/ActionHandler';
 import KeystrokeHandler from '../../trackers/KeystrokeHandler';
@@ -44,6 +48,7 @@ import { deepCopy } from '../../services/Utils';
 
 export default {
   name: 'multiquery',
+  components: { BvnRow, BvnCol },
 
   props: [
     'props'

@@ -1,14 +1,14 @@
 <template>
-  <b-row class="zero-margin">
-    <b-col>
-      <b-row>
+  <BvnRow class="zero-margin">
+    <BvnCol>
+      <BvnRow>
         <b>{{ props.title }} <span v-if="props.required" class="form-asterisk">*</span></b>
-      </b-row>
-      <b-row v-if="props.hint" class="help-block">
+      </BvnRow>
+      <BvnRow v-if="props.hint" class="help-block">
         {{ props.hint }}
-      </b-row>
-      <b-row>
-        <b-col>
+      </BvnRow>
+      <BvnRow>
+        <BvnCol>
           <table class="table table-borderless table-condensed table-nonfluid">
             <tbody>
               <tr>
@@ -25,16 +25,21 @@
               </tr>
             </tbody>
           </table>
-        </b-col>
-      </b-row>
-    </b-col>
+        </BvnCol>
+      </BvnRow>
+    </BvnCol>
     <br>
-  </b-row>
+  </BvnRow>
 </template>
 
 <script>
+import {
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 export default {
   name: 'anonlikert',
+  components: { BvnRow, BvnCol },
 
   props: [
     'props'
