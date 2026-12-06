@@ -10,7 +10,7 @@
       <br>
       <BvnRow class="text-center" align-h="center">
         <BvnCol cols="10">
-          <b-input-group size="lg">
+          <BvnInputGroup size="lg">
             <!-- Keyboard interaction capture on input (example start) -->
             <b-form-input
               id="query-box"
@@ -30,7 +30,7 @@
               <font-awesome-icon :icon="['fas', 'search']"></font-awesome-icon>
               {{ $t("search.searchModule.searchButton") }}
             </BvnButton>
-          </b-input-group>
+          </BvnInputGroup>
         </BvnCol>
       </BvnRow>
     </div>
@@ -40,7 +40,7 @@
           <b-img fluid :src="logo"></b-img>
         </BvnCol>
         <BvnCol cols="9">
-          <b-input-group size="lg">
+          <BvnInputGroup size="lg">
             <!-- Keyboard interaction capture on input (example start) -->
             <b-form-input
               id="query-box"
@@ -60,7 +60,7 @@
               <font-awesome-icon :icon="['fas', 'search']"></font-awesome-icon>
               {{ $t("search.searchModule.searchButton") }}
             </BvnButton>
-          </b-input-group>
+          </BvnInputGroup>
         </BvnCol>
       </BvnRow>
       <br>
@@ -142,6 +142,7 @@
 </template>
 
 <script>
+import { BInputGroup as BvnInputGroup } from 'bootstrap-vue-next/components/BInputGroup';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -167,7 +168,7 @@ const DOCS_PER_PAGE = 10;
 
 export default {
   name: 'search',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnInputGroup },
 
   data() {
     return {

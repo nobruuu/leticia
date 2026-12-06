@@ -16,12 +16,12 @@
     </BvnRow>
     <br>
     <BvnCard>
-      <b-form @submit.stop.prevent>
+      <BvnForm @submit.native.stop.prevent>
         <div id="sample-text">
           <i>{{ currentSample.text }}</i>
         </div>
         <br>
-        <b-form-group :id="`label-${currentSample.id}`">
+        <BvnFormGroup :id="`label-${currentSample.id}`" class="form-group">
           <b-form-input
             :id="`input-${currentSample.id}`"
             :name="`input-${currentSample.id}`"
@@ -36,16 +36,16 @@
             autocomplete="off"
             required
           ></b-form-input>
-        </b-form-group>
+        </BvnFormGroup>
         <BvnRow>
           <BvnCol cols="9">
-            <b-progress :max="100" height="2rem">
-              <b-progress-bar :value="completedPerc">
+            <BvnProgress :max="100" height="2rem" :value="completedPerc">
+              <BvnProgressBar :value="completedPerc">
                 <i18n-t keypath="typingTest.completedBar" tag="span">
                   <strong>{{ completedPerc }}%</strong>
                 </i18n-t>
-              </b-progress-bar>
-            </b-progress>
+              </BvnProgressBar>
+            </BvnProgress>
           </BvnCol>
           <BvnCol v-if="!isLastSlide" cols="3" class="text-right">
             <BvnButton variant="primary" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.nextButton") }}</BvnButton>
@@ -54,7 +54,7 @@
             <BvnButton variant="success" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.finishButton") }}</BvnButton>
           </BvnCol>
         </BvnRow>
-      </b-form>
+      </BvnForm>
     </BvnCard>
     <!--
     <hr>
@@ -66,6 +66,9 @@
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
+import { BFormGroup as BvnFormGroup } from 'bootstrap-vue-next/components/BFormGroup';
+import { BProgress as BvnProgress, BProgressBar as BvnProgressBar } from 'bootstrap-vue-next/components/BProgress';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
@@ -88,7 +91,7 @@ import { deepCopy, findNextWordPosition, getWordBoundsAtPosition } from '../../s
 
 export default {
   name: 'typing-test',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton, BvnForm, BvnFormGroup, BvnProgress, BvnProgressBar },
 
   data() {
     return {

@@ -7,13 +7,13 @@
     <BvnRow>
       <BvnCol>
         {{ $t("userHub.completedPerc") }}:
-        <b-progress :max="100" height="2rem">
-          <b-progress-bar :value="completedPerc">
+        <BvnProgress :max="100" height="2rem" :value="completedPerc">
+          <BvnProgressBar :value="completedPerc">
             <i18n-t keypath="userHub.completedBar" tag="span">
               <strong>{{ completedPerc }}%</strong>
             </i18n-t>
-          </b-progress-bar>
-        </b-progress>
+          </BvnProgressBar>
+        </BvnProgress>
       </BvnCol>
     </BvnRow>
     <br>
@@ -26,6 +26,7 @@
 </template>
 
 <script>
+import { BProgress as BvnProgress, BProgressBar as BvnProgressBar } from 'bootstrap-vue-next/components/BProgress';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -41,7 +42,7 @@ import { stopChallengeCoordinator } from '../../modules/challengeCoordinator';
 
 export default {
   name: 'UserHub',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnProgress, BvnProgressBar },
 
   data() {
     return { resuming: false };

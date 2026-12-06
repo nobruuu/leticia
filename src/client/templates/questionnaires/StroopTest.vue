@@ -46,7 +46,7 @@
     </div>
     <div id="stroop-test" v-else-if="state==='test'">
       <BvnCard>
-        <b-form>
+        <BvnForm>
           <div>
             {{ $t("stroopTest.matchQuestion") }}
           </div>
@@ -66,7 +66,7 @@
               <BvnButton variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Mismatch')">{{ $t("stroopTest.no") }}</BvnButton>
             </BvnCol>
           </BvnRow>
-        </b-form>
+        </BvnForm>
       </BvnCard>
     </div>
     <div id="stroop-loading" v-else>
@@ -80,6 +80,7 @@
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
@@ -101,6 +102,7 @@ const TRIALS_AMOUNT = 20;
 
 export default {
   components: {
+    BvnForm,
     BvnButton,
     BvnCard,
     BvnContainer,

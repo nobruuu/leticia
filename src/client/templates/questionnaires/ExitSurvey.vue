@@ -8,7 +8,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <b-form id="exit-survey" @submit="onSubmit">
+      <BvnForm id="exit-survey" @submit.native="onSubmit">
         <!-- Questions -->
         <BvnRow v-for="q in questions" :key="q.questionId"  class="zero-margin">
           <BvnCol>
@@ -33,7 +33,7 @@
             <BvnButton type="submit" variant="success">{{ $t("exitSurvey.submitButtton") }}</BvnButton>
           </BvnCol>
         </BvnRow>
-      </b-form>
+      </BvnForm>
     </BvnRow>
     <!--
     <hr>
@@ -43,6 +43,7 @@
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -65,6 +66,7 @@ export default {
   name: 'exit-survey',
 
   components: {
+    BvnForm,
     BvnButton,
     BvnContainer,
     BvnRow,

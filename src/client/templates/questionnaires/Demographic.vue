@@ -5,7 +5,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <b-form id="demographic" @submit="submitDemographic">
+      <BvnForm id="demographic" @submit.native="submitDemographic">
         <!-- Example -->
         <!--
         <div>
@@ -369,7 +369,7 @@
             </BvnButton>
           </BvnCol>
         </BvnRow>
-      </b-form>
+      </BvnForm>
     </BvnRow>
     <br>
     <!--
@@ -380,6 +380,7 @@
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -399,7 +400,7 @@ import Cities from '../../assets/cities-CL.json';
 
 export default {
   name: 'demographic',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnForm },
 
   data() {
     return {

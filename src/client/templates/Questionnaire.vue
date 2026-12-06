@@ -6,7 +6,7 @@
     <br>
     <BvnRow class="space-bottom">
       <BvnCol>
-        <b-form id="taskform" @submit="onSubmit" class="full-width">
+        <BvnForm id="taskform" @submit.native="onSubmit" class="full-width">
           <BvnRow v-for="q in questions" :key="q.questionId" class="zero-margin">
             <BvnCol>
               <BvnRow v-if="q.type==='input'" :id="q.questionId" class="zero-margin">
@@ -38,13 +38,14 @@
               <BvnButton type="submit" variant="success">{{ $t("questionnaire.submitButtton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
-        </b-form>
+        </BvnForm>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -63,6 +64,7 @@ export default {
   name: 'questionnaire',
 
   components: {
+    BvnForm,
     BvnButton,
     BvnContainer,
     BvnRow,

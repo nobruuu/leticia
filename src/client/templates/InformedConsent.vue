@@ -21,7 +21,7 @@
           {{ $t("informedConsent.instructions2") }}
         </div>
         <br>
-        <b-form id="exit-survey" @submit="acceptConsent">
+        <BvnForm id="exit-survey" @submit.native="acceptConsent">
           <!-- Questions -->
           <BvnRow>
             <BvnCol>
@@ -82,7 +82,7 @@
               <BvnButton class="btn-block" type="submit" variant="success">{{ $t("informedConsent.continueButton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
-        </b-form>
+        </BvnForm>
       </BvnCol>
     </BvnRow>
     <br>
@@ -94,6 +94,7 @@
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -111,7 +112,7 @@ const API_URL = `${Constants.backendApiUrl}`;
 
 export default {
   name: 'informed-consent',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnForm },
 
   data() {
     return {

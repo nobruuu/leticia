@@ -11,7 +11,7 @@
     <br>
     <div>
       <BvnRow>
-        <b-form id="nasa-tlx" @submit="onSubmit">
+        <BvnForm id="nasa-tlx" @submit.native="onSubmit">
           <!-- Questions -->
           <BvnRow v-for="q in questions" :key="q.questionId"  class="zero-margin">
             <BvnCol>
@@ -39,7 +39,7 @@
               <BvnButton type="submit" variant="success">{{ $t("taskLoadIndex.submitButtton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
-        </b-form>
+        </BvnForm>
       </BvnRow>
     </div>
     <!--
@@ -50,6 +50,7 @@
 </template>
 
 <script>
+import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
@@ -73,6 +74,7 @@ export default {
   name: 'nasa-tlx',
 
   components: {
+    BvnForm,
     BvnButton,
     BvnContainer,
     BvnRow,
