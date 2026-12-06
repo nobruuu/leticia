@@ -1,50 +1,55 @@
 <template>
-  <b-container>
-    <b-row class="space-bottom">
+  <BvnContainer>
+    <BvnRow class="space-bottom">
       <div>{{ $t("questionnaire.instructions") }}</div>
-    </b-row>
+    </BvnRow>
     <br>
-    <b-row class="space-bottom">
-      <b-col>
+    <BvnRow class="space-bottom">
+      <BvnCol>
         <b-form id="taskform" @submit="onSubmit" class="full-width">
-          <b-row v-for="q in questions" :key="q.questionId" class="zero-margin">
-            <b-col>
-              <b-row v-if="q.type==='input'" :id="q.questionId" class="zero-margin">
-                <b-col>
+          <BvnRow v-for="q in questions" :key="q.questionId" class="zero-margin">
+            <BvnCol>
+              <BvnRow v-if="q.type==='input'" :id="q.questionId" class="zero-margin">
+                <BvnCol>
                   <inputquestion :props="q"></inputquestion>
-                </b-col>
-              </b-row>
-              <b-row v-if="q.type==='likert'" :id="q.questionId" class="zero-margin">
-                <b-col>
+                </BvnCol>
+              </BvnRow>
+              <BvnRow v-if="q.type==='likert'" :id="q.questionId" class="zero-margin">
+                <BvnCol>
                   <likertscale :props="q"></likertscale>
-                </b-col>
-              </b-row>
-              <b-row v-if="q.type==='paragraph'" :id="q.questionId" class="zero-margin">
-                <b-col>
+                </BvnCol>
+              </BvnRow>
+              <BvnRow v-if="q.type==='paragraph'" :id="q.questionId" class="zero-margin">
+                <BvnCol>
                   <paragraph :props="q"></paragraph>
-                </b-col>
-              </b-row>
-              <b-row v-if="q.type==='multiquery'" :id="q.questionId" class="zero-margin">
-                <b-col>
+                </BvnCol>
+              </BvnRow>
+              <BvnRow v-if="q.type==='multiquery'" :id="q.questionId" class="zero-margin">
+                <BvnCol>
                   <multiquery :props="q"></multiquery>
-                </b-col>
-              </b-row>
+                </BvnCol>
+              </BvnRow>
               <br>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
           <br>
-          <b-row>
-            <b-col class="text-right zero-margin">
+          <BvnRow>
+            <BvnCol class="text-right zero-margin">
               <b-button type="submit" variant="success">{{ $t("questionnaire.submitButtton") }}</b-button>
-            </b-col>
-          </b-row>
+            </BvnCol>
+          </BvnRow>
         </b-form>
-      </b-col>
-    </b-row>
-  </b-container>
+      </BvnCol>
+    </BvnRow>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import ActionSender from '../services/ActionSender';
 import { getVueArray } from '../services/Utils';
 
@@ -57,6 +62,9 @@ export default {
   name: 'questionnaire',
 
   components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
     likertscale: LikertScale,
     multiquery: MultiQuery,
     input: Input,
