@@ -32,8 +32,9 @@ class FakeTimer {
 }
 const mocks = {
   axios: { default: axios }, lodash: { ...lodash, default: lodash },
-  // The harness registers these layout components without rendering the SFC templates.
+  // The harness registers these components without rendering the SFC templates.
   'bootstrap-vue-next/components/BContainer': { BContainer: {}, BRow: {}, BCol: {} },
+  'bootstrap-vue-next/components/BCard': { BCard: {}, BCardText: {} },
   Constants: constants, eventBus: { default: EventBus }, challengeCoordinator: coordinator,
   Utils: { deepCopy: clone, getObjectFromArray: (a, k, v) => a.find(x => x[k] === v), isEmptyArray: a => !a?.length, isArray: Array.isArray, toHHMMSS: String, getNestedValue: (o, k) => lodash.get(o, k) },
   ActionSender: { default: Sender }, Timer: { default: FakeTimer },

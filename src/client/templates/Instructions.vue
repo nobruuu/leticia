@@ -5,11 +5,11 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <b-card :img-src="image" img-right>
-        <b-card-text>
+      <BvnCard :img-src="image" img-placement="end" :img-attrs="{ class: 'card-img-right' }">
+        <BvnCardText>
           {{ instructions }}
-        </b-card-text>
-      </b-card>
+        </BvnCardText>
+      </BvnCard>
     </BvnRow>
     <br>
     <BvnRow>
@@ -21,6 +21,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -33,7 +34,7 @@ import Image from '../assets/image04.jpg';
 
 export default {
   name: 'instructions',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
 
   data() {
     return {

@@ -2,9 +2,9 @@
   <BvnContainer>
     <BvnRow class="space-bottom">
       <BvnCol>
-        <b-card :header="task.title" class="text-center">
-          <b-card-text>{{ task.description }}</b-card-text>
-        </b-card>
+        <BvnCard :header="task.title" class="text-center">
+          <BvnCardText>{{ task.description }}</BvnCardText>
+        </BvnCard>
       </BvnCol>
     </BvnRow>
     <br>
@@ -33,6 +33,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -53,6 +54,8 @@ export default {
   name: 'query-planning',
 
   components: {
+    BvnCard,
+    BvnCardText,
     BvnContainer,
     BvnRow,
     BvnCol,

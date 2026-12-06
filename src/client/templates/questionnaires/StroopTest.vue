@@ -1,7 +1,7 @@
 <template>
   <BvnContainer>
     <div id="stroop-instructions" v-if="state==='instructions'">
-      <b-card>
+      <BvnCard>
         <p>
           {{ $t("stroopTest.instructions[0]") }}
         </p>
@@ -29,7 +29,7 @@
         <p>
           {{ $t("stroopTest.instructions[8]") }}
         </p>
-      </b-card>
+      </BvnCard>
       <br>
       <BvnRow class="text-right">
         <BvnCol>
@@ -45,7 +45,7 @@
       </BvnRow>
     </div>
     <div id="stroop-test" v-else-if="state==='test'">
-      <b-card>
+      <BvnCard>
         <b-form>
           <div>
             {{ $t("stroopTest.matchQuestion") }}
@@ -67,7 +67,7 @@
             </BvnCol>
           </BvnRow>
         </b-form>
-      </b-card>
+      </BvnCard>
     </div>
     <div id="stroop-loading" v-else>
       <BvnRow class="text-center">
@@ -80,6 +80,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -99,6 +100,7 @@ const TRIALS_AMOUNT = 20;
 
 export default {
   components: {
+    BvnCard,
     BvnContainer,
     BvnRow,
     BvnCol,

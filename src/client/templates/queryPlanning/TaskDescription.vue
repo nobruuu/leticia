@@ -2,9 +2,9 @@
   <BvnContainer>
     <BvnRow>
       <BvnCol>
-        <b-card :header="currentTask.title" class="text-center">
-          <b-card-text>{{ currentTask.description }}</b-card-text>
-        </b-card>
+        <BvnCard :header="currentTask.title" class="text-center">
+          <BvnCardText>{{ currentTask.description }}</BvnCardText>
+        </BvnCard>
       </BvnCol>
     </BvnRow>
     <br>
@@ -17,6 +17,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -25,7 +26,7 @@ import {
 import EventBus from '../../modules/eventBus';
 
 export default {
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
   data() {
     return {
       currentStage: this.$store.getters.stages[this.$store.getters.stageIndex],

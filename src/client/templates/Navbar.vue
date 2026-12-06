@@ -62,14 +62,15 @@
       hide-header-close
       ok-only
     >
-      <b-card :header="currentTaskObj.title" class="text-center">
-        <b-card-text>{{ currentTaskObj.description }}</b-card-text>
-      </b-card>
+      <BvnCard :header="currentTaskObj.title" class="text-center">
+        <BvnCardText>{{ currentTaskObj.description }}</BvnCardText>
+      </BvnCard>
     </b-modal>
   </div>
 </template>
 
 <script>
+import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import ActionSender from '../services/ActionSender';
 import BookmarkService from '../services/Bookmark';
 import EventBus from '../modules/eventBus';
@@ -80,6 +81,7 @@ import { toHHMMSS } from '../services/Utils';
 
 export default {
   name: 'navbar',
+  components: { BvnCard, BvnCardText },
 
   data() {
     return {

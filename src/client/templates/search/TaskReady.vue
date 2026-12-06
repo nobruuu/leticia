@@ -1,9 +1,9 @@
 <template>
   <BvnContainer>
     <BvnRow>
-      <b-card :img-src="image" img-right>
-        <b-card-text>{{ $t("search.taskReady.instructions") }}</b-card-text>
-      </b-card>
+      <BvnCard :img-src="image" img-placement="end" :img-attrs="{ class: 'card-img-right' }">
+        <BvnCardText>{{ $t("search.taskReady.instructions") }}</BvnCardText>
+      </BvnCard>
     </BvnRow>
     <br>
     <BvnRow>
@@ -15,6 +15,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -25,7 +26,7 @@ import EventBus from '../../modules/eventBus';
 import Image from '../../assets/image03.jpg';
 
 export default {
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
   data() {
     return {
       image: Image

@@ -15,7 +15,7 @@
       </BvnCol>
     </BvnRow>
     <br>
-    <b-card>
+    <BvnCard>
       <b-form @submit.stop.prevent>
         <div id="sample-text">
           <i>{{ currentSample.text }}</i>
@@ -55,7 +55,7 @@
           </BvnCol>
         </BvnRow>
       </b-form>
-    </b-card>
+    </BvnCard>
     <!--
     <hr>
     <b-row>
@@ -66,6 +66,7 @@
 </template>
 
 <script>
+import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -86,7 +87,7 @@ import { deepCopy, findNextWordPosition, getWordBoundsAtPosition } from '../../s
 
 export default {
   name: 'typing-test',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard },
 
   data() {
     return {
