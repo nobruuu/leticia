@@ -1,5 +1,5 @@
 <template>
-  <b-container fluid id="display-page" class="full-window">
+  <BvnContainer fluid id="display-page" class="full-window">
     <!--
     <iframe id="page-iframe" ref="pageIframe" class="display-iframe" :src="pageUrl" @load="iframeLoaded"></iframe>
     -->
@@ -9,10 +9,11 @@
     <div v-else>
       <h2>{{ $t("search.displayPage.message") }}</h2>
     </div>
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import { BContainer as BvnContainer } from 'bootstrap-vue-next/components/BContainer';
 import { throttle } from 'lodash';
 
 import * as Constants from '../../services/Constants';
@@ -24,6 +25,7 @@ import ScrollHandler from '../../trackers/ScrollHandler';
 import ActionSender from '../../services/ActionSender';
 
 export default {
+  components: { BvnContainer },
   data() {
     return {
       pageUrl: '',

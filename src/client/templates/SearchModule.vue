@@ -1,15 +1,15 @@
 <template>
-  <b-container id="search-window">
+  <BvnContainer id="search-window">
     <br>
     <div id="full-search" v-if="displayFullSearch">
-      <b-row class="text-center" align-h="center">
-        <b-col>
+      <BvnRow class="text-center" align-h="center">
+        <BvnCol>
           <b-img fluid :src="logo"></b-img>
-        </b-col>
-      </b-row>
+        </BvnCol>
+      </BvnRow>
       <br>
-      <b-row class="text-center" align-h="center">
-        <b-col cols="10">
+      <BvnRow class="text-center" align-h="center">
+        <BvnCol cols="10">
           <b-input-group size="lg">
             <!-- Keyboard interaction capture on input (example start) -->
             <b-form-input
@@ -31,15 +31,15 @@
               {{ $t("search.searchModule.searchButton") }}
             </b-button>
           </b-input-group>
-        </b-col>
-      </b-row>
+        </BvnCol>
+      </BvnRow>
     </div>
     <div id="serp-search" v-if="!displayFullSearch">
-      <b-row class="text-center" align-v="center">
-        <b-col cols="3">
+      <BvnRow class="text-center" align-v="center">
+        <BvnCol cols="3">
           <b-img fluid :src="logo"></b-img>
-        </b-col>
-        <b-col cols="9">
+        </BvnCol>
+        <BvnCol cols="9">
           <b-input-group size="lg">
             <!-- Keyboard interaction capture on input (example start) -->
             <b-form-input
@@ -61,28 +61,28 @@
               {{ $t("search.searchModule.searchButton") }}
             </b-button>
           </b-input-group>
-        </b-col>
-      </b-row>
+        </BvnCol>
+      </BvnRow>
       <br>
       <hr>
       <br>
       <div id="serp-empty" v-if="serpStatus === 'empty'">
-        <b-row class="text-center">
-          <b-col>
+        <BvnRow class="text-center">
+          <BvnCol>
             <h3>{{ $t("search.searchModule.noResultsFound") }}</h3>
-          </b-col>
-        </b-row>
+          </BvnCol>
+        </BvnRow>
       </div>
       <div id="serp-loading" v-else-if="serpStatus === 'loading'">
-        <b-row class="text-center">
-          <b-col>
+        <BvnRow class="text-center">
+          <BvnCol>
             <font-awesome-icon :icon="['fas', 'spinner']" size="3x" spin></font-awesome-icon>
-          </b-col>
-        </b-row>
+          </BvnCol>
+        </BvnRow>
       </div>
       <div id="serp-results" v-else-if="serpStatus === 'results'">
-        <b-row v-for="(doc, index) in searchResults" :key="index">
-          <b-col>
+        <BvnRow v-for="(doc, index) in searchResults" :key="index">
+          <BvnCol>
             <div :id="`search-result-${doc.ranking}`" @mouseenter="mouseenter($event, doc.ranking)">
               <div class="result-url">{{ doc.url_s }}</div>
               <div>
@@ -98,10 +98,10 @@
               <div class="result-snippet" v-html="doc.searchSnippet"></div>
             </div>
             <br>
-          </b-col>
-        </b-row>
-        <b-row>
-          <b-col>
+          </BvnCol>
+        </BvnRow>
+        <BvnRow>
+          <BvnCol>
             <b-pagination
               v-model="currentPage"
               :total-rows="numResults"
@@ -127,21 +127,26 @@
             >
             </b-pagination-nav>
             -->
-          </b-col>
-        </b-row>
+          </BvnCol>
+        </BvnRow>
       </div>
       <div id="serp-other" v-else>
-        <b-row class="text-center">
-          <b-col>
+        <BvnRow class="text-center">
+          <BvnCol>
             <h3>{{ $t("search.searchModule.loadingMessage") }}</h3>
-          </b-col>
-        </b-row>
+          </BvnCol>
+        </BvnRow>
       </div>
     </div>
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import {
+  BContainer as BvnContainer,
+  BRow as BvnRow,
+  BCol as BvnCol
+} from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 import { throttle } from 'lodash';
 
@@ -161,6 +166,7 @@ const DOCS_PER_PAGE = 10;
 
 export default {
   name: 'search',
+  components: { BvnContainer, BvnRow, BvnCol },
 
   data() {
     return {
