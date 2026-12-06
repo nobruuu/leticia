@@ -10,13 +10,14 @@
     <br>
     <BvnRow class="text-right">
       <BvnCol>
-        <b-button @click="nextStage" variant="success">{{ $t("search.taskDescription.continueButton") }}</b-button>
+        <BvnButton @click="nextStage" variant="success">{{ $t("search.taskDescription.continueButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -26,7 +27,7 @@ import {
 import EventBus from '../../modules/eventBus';
 
 export default {
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText, BvnButton },
   data() {
     return {
       currentStage: this.$store.getters.stages[this.$store.getters.stageIndex],

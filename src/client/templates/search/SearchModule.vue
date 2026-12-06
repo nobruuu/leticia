@@ -26,10 +26,10 @@
               autocomplete="off"
             ></b-form-input>
             <!-- Keyboard interaction capture on input (example end) -->
-            <b-button variant="success" @click="writeQuery">
+            <BvnButton variant="success" @click="writeQuery">
               <font-awesome-icon :icon="['fas', 'search']"></font-awesome-icon>
               {{ $t("search.searchModule.searchButton") }}
-            </b-button>
+            </BvnButton>
           </b-input-group>
         </BvnCol>
       </BvnRow>
@@ -56,10 +56,10 @@
               autocomplete="off"
             ></b-form-input>
             <!-- Keyboard interaction capture on input (example end) -->
-            <b-button variant="success" @click="writeQuery">
+            <BvnButton variant="success" @click="writeQuery">
               <font-awesome-icon :icon="['fas', 'search']"></font-awesome-icon>
               {{ $t("search.searchModule.searchButton") }}
-            </b-button>
+            </BvnButton>
           </b-input-group>
         </BvnCol>
       </BvnRow>
@@ -142,6 +142,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -166,7 +167,7 @@ const DOCS_PER_PAGE = 10;
 
 export default {
   name: 'search',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
 
   data() {
     return {

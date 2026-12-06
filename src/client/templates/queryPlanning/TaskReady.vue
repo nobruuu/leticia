@@ -8,13 +8,14 @@
     <br>
     <BvnRow>
       <BvnCol class="text-right zero-margin">
-        <b-button type="button" variant="success" @click="nextStage">{{ $t("queryPlanning.taskReady.nextStageButton") }}</b-button>
+        <BvnButton type="button" variant="success" @click="nextStage">{{ $t("queryPlanning.taskReady.nextStageButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -26,7 +27,7 @@ import EventBus from '../../modules/eventBus';
 import Image from '../../assets/image03.jpg';
 
 export default {
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText, BvnButton },
   data() {
     return {
       image: Image

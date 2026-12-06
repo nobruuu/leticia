@@ -76,10 +76,10 @@
           <!-- Buttons -->
           <BvnRow>
             <BvnCol cols="4" offset="2" class="text-center">
-              <b-button block to="/" variant="link">{{ $t("informedConsent.backButton") }}</b-button>
+              <BvnButton class="btn-block" to="/" variant="link" target="_self" :role="null">{{ $t("informedConsent.backButton") }}</BvnButton>
             </BvnCol>
             <BvnCol cols="4" class="text-center">
-              <b-button block type="submit" variant="success">{{ $t("informedConsent.continueButton") }}</b-button>
+              <BvnButton class="btn-block" type="submit" variant="success">{{ $t("informedConsent.continueButton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
         </b-form>
@@ -94,6 +94,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -110,7 +111,7 @@ const API_URL = `${Constants.backendApiUrl}`;
 
 export default {
   name: 'informed-consent',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
 
   data() {
     return {

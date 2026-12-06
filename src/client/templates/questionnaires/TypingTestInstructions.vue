@@ -17,13 +17,14 @@
     <br>
     <BvnRow>
       <BvnCol class="text-right">
-        <b-button @click="nextStage" variant="success">{{ $t("typingTest.nextStageButton") }}</b-button>
+        <BvnButton @click="nextStage" variant="success">{{ $t("typingTest.nextStageButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -37,7 +38,7 @@ import Image from '../../assets/image02.jpg';
 
 export default {
   name: 'typing-instructions',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText, BvnButton },
 
   data() {
     return {

@@ -6,16 +6,16 @@
           <b-navbar-brand tag="h1" class="mb-0">LETICIA <sub>v1.0</sub></b-navbar-brand>
         </router-link>
         <b-nav-text class="navbar-button" v-if="showBookmarkButtons">
-          <b-button variant="secondary" @click="goBack">
+          <BvnButton variant="secondary" @click="goBack">
             <font-awesome-icon :icon="['fas', 'arrow-left']"></font-awesome-icon>
             {{ $t("navbar.backButton") }}
-          </b-button>
+          </BvnButton>
         </b-nav-text>
         <b-nav-text class="navbar-button" v-if="showCurrentTask">
-          <b-button v-b-modal.current-task variant="info" @click="showTaskModal">
+          <BvnButton v-b-modal.current-task variant="info" @click="showTaskModal">
             <font-awesome-icon :icon="['fas', 'tasks']"></font-awesome-icon>
             {{ $t("navbar.currentTask") }}
-          </b-button>
+          </BvnButton>
         </b-nav-text>
       </b-navbar-nav>
 
@@ -27,20 +27,20 @@
 
       <b-navbar-nav v-if="currentUser">
         <b-nav-text class="navbar-button" v-if="showBookmarkButtons">
-          <b-button variant="primary" v-if="showBookmarkDocument" @click="bookmark">
+          <BvnButton variant="primary" v-if="showBookmarkDocument" @click="bookmark">
             <font-awesome-icon :icon="['fas', 'bookmark']"></font-awesome-icon>
             {{ $t("navbar.bookmark") }}
-          </b-button>
-          <b-button variant="primary" v-else @click="unbookmark">
+          </BvnButton>
+          <BvnButton variant="primary" v-else @click="unbookmark">
             <font-awesome-icon :icon="['fas', 'file']"></font-awesome-icon>
             {{ $t("navbar.unbookmark") }}
-          </b-button>
+          </BvnButton>
         </b-nav-text>
         <b-nav-text class="navbar-button" v-if="showEndSearch">
-          <b-button variant="success" @click="endSearch">
+          <BvnButton variant="success" @click="endSearch">
             <font-awesome-icon :icon="['fas', 'check']"></font-awesome-icon>
             {{ $t("navbar.finishSearch") }}
-          </b-button>
+          </BvnButton>
         </b-nav-text>
         <b-nav-item>
           <font-awesome-icon :icon="['fas', 'user']"></font-awesome-icon>
@@ -70,6 +70,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import ActionSender from '../services/ActionSender';
 import BookmarkService from '../services/Bookmark';
@@ -81,7 +82,7 @@ import { toHHMMSS } from '../services/Utils';
 
 export default {
   name: 'navbar',
-  components: { BvnCard, BvnCardText },
+  components: { BvnCard, BvnCardText, BvnButton },
 
   data() {
     return {

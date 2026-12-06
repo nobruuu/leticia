@@ -11,30 +11,30 @@
           <p>{{ $t("search.instructions.text[1]", { numDocs: minDocs }) }}</p>
           <p>{{ $t("search.instructions.text[2]") }}</p>
           <div class="text-center">
-            <b-button variant="primary">
+            <BvnButton variant="primary">
               <font-awesome-icon :icon="['fas', 'bookmark']"></font-awesome-icon>
               {{ $t("navbar.bookmark") }}
-            </b-button>
-            <b-button variant="primary">
+            </BvnButton>
+            <BvnButton variant="primary">
               <font-awesome-icon :icon="['fas', 'file']"></font-awesome-icon>
               {{ $t("navbar.unbookmark") }}
-            </b-button>
+            </BvnButton>
           </div>
           <br>
           <p>{{ $t("search.instructions.text[3]") }}</p>
           <div class="text-center">
-            <b-button variant="info">
+            <BvnButton variant="info">
               <font-awesome-icon :icon="['fas', 'arrow-left']"></font-awesome-icon>
               {{ $t("navbar.backButton") }}
-            </b-button>
+            </BvnButton>
           </div>
           <br>
           <p>{{ $t("search.instructions.text[4]", { numDocs: minDocs }) }}</p>
           <div class="text-center">
-            <b-button variant="success">
+            <BvnButton variant="success">
               <font-awesome-icon :icon="['fas', 'check']"></font-awesome-icon>
               {{ $t("navbar.finishSearch") }}
-            </b-button>  
+            </BvnButton>
           </div>        
         </BvnCardText>
       </BvnCard>
@@ -42,7 +42,7 @@
     <br>
     <BvnRow>
       <BvnCol class="text-right">
-        <b-button @click="nextStage" variant="success">{{ $t("search.instructions.continueButton") }}</b-button>
+        <BvnButton @click="nextStage" variant="success">{{ $t("search.instructions.continueButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>
     <br>
@@ -50,6 +50,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -63,7 +64,7 @@ import Image from '../../assets/image04.jpg';
 
 export default {
   name: 'instructions',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnCardText, BvnButton },
 
   data() {
     return {

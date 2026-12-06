@@ -19,13 +19,14 @@
     <br>
     <BvnRow class="text-center">
       <BvnCol>
-        <b-button @click="resumeStudy" variant="success">{{ $t("userHub.goButton") }}</b-button>            
+        <BvnButton @click="resumeStudy" variant="success">{{ $t("userHub.goButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -40,7 +41,7 @@ import { stopChallengeCoordinator } from '../../modules/challengeCoordinator';
 
 export default {
   name: 'UserHub',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
 
   data() {
     return { resuming: false };

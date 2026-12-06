@@ -23,7 +23,7 @@
           <br>
           <BvnRow class="zero-margin text-right">
             <BvnCol>
-              <b-button type="submit" variant="success">{{ $t("queryPlanning.queryWriter.submitButton") }}</b-button>
+              <BvnButton type="submit" variant="success">{{ $t("queryPlanning.queryWriter.submitButton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
         </b-form>
@@ -33,6 +33,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -54,6 +55,7 @@ export default {
   name: 'query-planning',
 
   components: {
+    BvnButton,
     BvnCard,
     BvnCardText,
     BvnContainer,

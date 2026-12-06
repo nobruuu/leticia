@@ -35,7 +35,7 @@
           <br>
           <BvnRow>
             <BvnCol class="text-right zero-margin">
-              <b-button type="submit" variant="success">{{ $t("questionnaire.submitButtton") }}</b-button>
+              <BvnButton type="submit" variant="success">{{ $t("questionnaire.submitButtton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
         </b-form>
@@ -45,6 +45,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -62,6 +63,7 @@ export default {
   name: 'questionnaire',
 
   components: {
+    BvnButton,
     BvnContainer,
     BvnRow,
     BvnCol,

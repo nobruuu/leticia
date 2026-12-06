@@ -33,7 +33,7 @@
       <br>
       <BvnRow class="text-right">
         <BvnCol>
-          <b-button @click="skipInstructions" variant="success">{{ $t("stroopTest.skipInstructionsButton") }}</b-button>
+          <BvnButton @click="skipInstructions" variant="success">{{ $t("stroopTest.skipInstructionsButton") }}</BvnButton>
         </BvnCol>
       </BvnRow>
     </div>
@@ -62,8 +62,8 @@
           <br>
           <BvnRow>
             <BvnCol cols="6" offset="3" class="text-center">
-              <b-button variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Match')">{{ $t("stroopTest.yes") }}</b-button>
-              <b-button variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Mismatch')">{{ $t("stroopTest.no") }}</b-button>
+              <BvnButton variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Match')">{{ $t("stroopTest.yes") }}</BvnButton>
+              <BvnButton variant="primary" :disabled="stroopLock" @click="selectAnswer($event, 'Mismatch')">{{ $t("stroopTest.no") }}</BvnButton>
             </BvnCol>
           </BvnRow>
         </b-form>
@@ -80,6 +80,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -100,6 +101,7 @@ const TRIALS_AMOUNT = 20;
 
 export default {
   components: {
+    BvnButton,
     BvnCard,
     BvnContainer,
     BvnRow,

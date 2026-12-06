@@ -364,9 +364,9 @@
         <!-- Submit -->
         <BvnRow>
           <BvnCol class="text-right">
-            <b-button type="submit" variant="success">
+            <BvnButton type="submit" variant="success">
               {{ $t("demographic.submitButtton") }}
-            </b-button>
+            </BvnButton>
           </BvnCol>
         </BvnRow>
       </b-form>
@@ -380,6 +380,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -398,7 +399,7 @@ import Cities from '../../assets/cities-CL.json';
 
 export default {
   name: 'demographic',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton },
 
   data() {
     return {

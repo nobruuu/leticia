@@ -25,9 +25,9 @@
             </b-form-input>
           </BvnRow>
           <BvnRow>
-            <b-button @click="addQuery">
+            <BvnButton @click="addQuery">
               {{ $t("formElements.addQuery") }}
-            </b-button>
+            </BvnButton>
           </BvnRow>
         </BvnCol>
       </BvnRow>
@@ -36,6 +36,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BRow as BvnRow,
   BCol as BvnCol
@@ -48,7 +49,7 @@ import { deepCopy } from '../../services/Utils';
 
 export default {
   name: 'multiquery',
-  components: { BvnRow, BvnCol },
+  components: { BvnRow, BvnCol, BvnButton },
 
   props: [
     'props'

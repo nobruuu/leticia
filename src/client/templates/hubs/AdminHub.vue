@@ -9,17 +9,17 @@
           <h2>Short Challenge Stages</h2>
         </BvnRow>
         <BvnRow>
-          <b-button-group vertical>
-            <b-button @click="simulateLogin">Simulate Login</b-button>
-            <b-button to="consent">Informed Consent</b-button>
-            <b-button to="demographic">Demographic Questionnaire</b-button>
-            <b-button to="typing">Typing Test (baseline)</b-button>
-            <b-button to="instructions">General Instructions</b-button>
-            <b-button to="tasks">Query Planning</b-button>
-            <b-button to="exit-survey">Exit Survey</b-button>
-            <b-button to="short-challenge">Short Challenge</b-button>
-            <b-button to="consent">Full Short Challenge</b-button>
-          </b-button-group>
+          <BvnButtonGroup vertical :aria-label="null">
+            <BvnButton @click="simulateLogin">Simulate Login</BvnButton>
+            <BvnButton to="consent" target="_self" :role="null">Informed Consent</BvnButton>
+            <BvnButton to="demographic" target="_self" :role="null">Demographic Questionnaire</BvnButton>
+            <BvnButton to="typing" target="_self" :role="null">Typing Test (baseline)</BvnButton>
+            <BvnButton to="instructions" target="_self" :role="null">General Instructions</BvnButton>
+            <BvnButton to="tasks" target="_self" :role="null">Query Planning</BvnButton>
+            <BvnButton to="exit-survey" target="_self" :role="null">Exit Survey</BvnButton>
+            <BvnButton to="short-challenge" target="_self" :role="null">Short Challenge</BvnButton>
+            <BvnButton to="consent" target="_self" :role="null">Full Short Challenge</BvnButton>
+          </BvnButtonGroup>
         </BvnRow>
       </BvnCol>
       <BvnCol>
@@ -27,12 +27,12 @@
           <h2>Extended Challenge Stages</h2>
         </BvnRow>
         <BvnRow>
-          <b-button-group vertical>
-            <b-button @click="simulateLogin">Simulate Login</b-button>
-            <b-button to="/extended-challenge/search">Search</b-button>
-            <b-button to="extended-challenge">Extended Challenge</b-button>
-            <b-button to="consent">Full Extended Challenge</b-button>
-          </b-button-group>
+          <BvnButtonGroup vertical :aria-label="null">
+            <BvnButton @click="simulateLogin">Simulate Login</BvnButton>
+            <BvnButton to="/extended-challenge/search" target="_self" :role="null">Search</BvnButton>
+            <BvnButton to="extended-challenge" target="_self" :role="null">Extended Challenge</BvnButton>
+            <BvnButton to="consent" target="_self" :role="null">Full Extended Challenge</BvnButton>
+          </BvnButtonGroup>
         </BvnRow>
       </BvnCol>
     </BvnRow>
@@ -40,6 +40,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton, BButtonGroup as BvnButtonGroup } from 'bootstrap-vue-next/components/BButton';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -49,7 +50,7 @@ import ActionSender from '../../services/ActionSender';
 
 export default {
   name: 'AdminHub',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnButtonGroup },
 
   computed: {
     loggedIn() {

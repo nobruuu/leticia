@@ -48,10 +48,10 @@
             </b-progress>
           </BvnCol>
           <BvnCol v-if="!isLastSlide" cols="3" class="text-right">
-            <b-button variant="primary" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.nextButton") }}</b-button>
+            <BvnButton variant="primary" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.nextButton") }}</BvnButton>
           </BvnCol>
           <BvnCol v-if="isLastSlide" cols="3" class="text-right">
-            <b-button variant="success" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.finishButton") }}</b-button>
+            <BvnButton variant="success" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.finishButton") }}</BvnButton>
           </BvnCol>
         </BvnRow>
       </b-form>
@@ -66,6 +66,7 @@
 </template>
 
 <script>
+import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
 import {
   BContainer as BvnContainer,
@@ -87,7 +88,7 @@ import { deepCopy, findNextWordPosition, getWordBoundsAtPosition } from '../../s
 
 export default {
   name: 'typing-test',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton },
 
   data() {
     return {
