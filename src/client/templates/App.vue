@@ -1,11 +1,12 @@
 <template>
-  <b-container fluid id="leticia-app" class="leticia-app d-flex flex-column align-items-center">
+  <BvnContainer fluid id="leticia-app" class="leticia-app d-flex flex-column align-items-center">
     <navbar id="leticia-navbar" class="leticia-navbar"></navbar>
     <router-view id="leticia-content" class="leticia-content d-flex flex-column align-items-stretch"></router-view>
-  </b-container>
+  </BvnContainer>
 </template>
 
 <script>
+import { BContainer as BvnContainer } from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
 
 import * as Constants from '../services/Constants';
@@ -16,6 +17,7 @@ import Navbar from './Navbar.vue';
 
 export default {
   components: {
+    BvnContainer,
     navbar: Navbar
   },
 
