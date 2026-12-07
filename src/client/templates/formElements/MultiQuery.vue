@@ -11,7 +11,7 @@
             {{ props.hint }}
           </BvnRow>
           <BvnRow v-for="q in scale" :key="q.queryNum">
-            <b-form-input
+            <BvnFormInput
               v-model="props.answer[q.queryNum]"
               :id="`query-${props.questionId}-${q.queryNum}`"
               :name="`query-${props.questionId}-${q.queryNum}`"
@@ -22,7 +22,7 @@
               @keyup="keyup"
               autocomplete="off"
               class="query-box">
-            </b-form-input>
+            </BvnFormInput>
           </BvnRow>
           <BvnRow>
             <BvnButton @click="addQuery">
@@ -36,6 +36,7 @@
 </template>
 
 <script>
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
   BRow as BvnRow,
@@ -49,7 +50,15 @@ import { deepCopy } from '../../services/Utils';
 
 export default {
   name: 'multiquery',
-  components: { BvnRow, BvnCol, BvnButton },
+  components: {
+    BvnRow,
+    BvnCol,
+    BvnButton,
+    BvnFormInput: {
+      ...BvnFormInput,
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
+    }
+  },
 
   props: [
     'props'

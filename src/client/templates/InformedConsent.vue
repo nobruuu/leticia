@@ -32,11 +32,11 @@
                   <span class="form-asterisk">*</span>
                 </div>
                 <div>
-                  <b-form-input
+                  <BvnFormInput
                     v-model="form.name"
                     :name="`consent-name`"
                     required>
-                  </b-form-input>
+                  </BvnFormInput>
                 </div>
                 <br>
               </div>
@@ -47,12 +47,12 @@
                   <span class="form-asterisk">*</span>
                 </div>
                 <div>
-                  <b-form-input
+                  <BvnFormInput
                     v-model="form.email"
                     type="email"
                     :name="`consent-email`"
                     required>
-                  </b-form-input>
+                  </BvnFormInput>
                 </div>
                 <br>
               </div>
@@ -94,6 +94,7 @@
 </template>
 
 <script>
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
@@ -112,7 +113,17 @@ const API_URL = `${Constants.backendApiUrl}`;
 
 export default {
   name: 'informed-consent',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnForm },
+  components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
+    BvnButton,
+    BvnForm,
+    BvnFormInput: {
+      ...BvnFormInput,
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false }
+    }
+  },
 
   data() {
     return {

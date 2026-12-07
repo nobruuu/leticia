@@ -8,7 +8,7 @@
       {{ props.hint }}
     </div>
     <div>
-      <b-form-input
+      <BvnFormInput
         v-model="props.answer"
         :required="props.required"
         :id="`input-${props.questionId}`"
@@ -16,19 +16,26 @@
         @focus="focus"
         @blur="blur"
         class="input-box">
-      </b-form-input>
+      </BvnFormInput>
     </div>
     <br>
   </div>
 </template>
 
 <script>
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import ActionSender from '../../services/ActionSender';
 import ActionHandler from '../../trackers/ActionHandler';
 import KeystrokeHandler from '../../trackers/KeystrokeHandler';
 
 export default {
   name: 'input',
+  components: {
+    BvnFormInput: {
+      ...BvnFormInput,
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
+    }
+  },
 
   props: [
     'props'

@@ -52,13 +52,13 @@
             {{ $t("demographic.ageHint") }}
           </div>
           <div>
-            <b-form-input
+            <BvnFormInput
               id="input-age"
               v-model="form.age"
               type="number"
               min="1"
               required>
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -100,12 +100,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-input
+            <BvnFormInput
               id="input-language-custom"
               v-model="form.customLanguage"
               type="text"
               required>
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -131,12 +131,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-input
+            <BvnFormInput
               id="input-keyboard-custom"
               v-model="form.customKeyboardLayout"
               type="text"
               required>
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -162,12 +162,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-input
+            <BvnFormInput
               id="input-searchengine-custom"
               v-model="form.customSearchEngine"
               type="text"
               required>
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -199,10 +199,10 @@
             {{ $t("demographic.careerHint") }}
           </div>
           <div>
-            <b-form-input
+            <BvnFormInput
               id="input-career"
               v-model="form.career">
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -301,13 +301,13 @@
                   v-on="events" />
               </template>
             </v-select>
-            <b-form-input
+            <BvnFormInput
               v-else
               id="input-region"
               v-model="form.region"
               type="text"
               required>
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -334,13 +334,13 @@
                   v-on="events" />
               </template>
             </v-select>
-            <b-form-input
+            <BvnFormInput
               v-else
               id="input-city"
               v-model="form.city"
               type="text"
               required>
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -353,11 +353,11 @@
             {{ $t("demographic.townHint") }}
           </div>
           <div>
-            <b-form-input
+            <BvnFormInput
               id="input-town"
               v-model="form.town"
               type="text">
-            </b-form-input>
+            </BvnFormInput>
           </div>
           <br>
         </div>
@@ -380,6 +380,7 @@
 </template>
 
 <script>
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
@@ -400,7 +401,17 @@ import Cities from '../../assets/cities-CL.json';
 
 export default {
   name: 'demographic',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnForm },
+  components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
+    BvnButton,
+    BvnForm,
+    BvnFormInput: {
+      ...BvnFormInput,
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false }
+    }
+  },
 
   data() {
     return {

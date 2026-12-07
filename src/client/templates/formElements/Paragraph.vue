@@ -8,7 +8,7 @@
       {{ props.hint }}
     </div>
     <div>
-      <b-form-textarea
+      <BvnFormTextarea
         v-model="props.answer"
         :required="props.required"
         :id="`paragraph-${props.questionId}`"
@@ -17,19 +17,26 @@
         @blur="blur"
         class="paragraph-box"
         rows="5">
-      </b-form-textarea>
+      </BvnFormTextarea>
     </div>
     <br>
   </div>
 </template>
 
 <script>
+import { BFormTextarea as BvnFormTextarea } from 'bootstrap-vue-next/components/BFormTextarea';
 import ActionSender from '../../services/ActionSender';
 import ActionHandler from '../../trackers/ActionHandler';
 import KeystrokeHandler from '../../trackers/KeystrokeHandler';
 
 export default {
   name: 'paragraph',
+  components: {
+    BvnFormTextarea: {
+      ...BvnFormTextarea,
+      compatConfig: { ...BvnFormTextarea.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
+    }
+  },
 
   props: [
     'props'

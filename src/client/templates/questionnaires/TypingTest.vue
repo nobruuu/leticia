@@ -22,7 +22,7 @@
         </div>
         <br>
         <BvnFormGroup :id="`label-${currentSample.id}`" class="form-group">
-          <b-form-input
+          <BvnFormInput
             :id="`input-${currentSample.id}`"
             :name="`input-${currentSample.id}`"
             @focus="focus"
@@ -35,7 +35,7 @@
             type="text"
             autocomplete="off"
             required
-          ></b-form-input>
+          ></BvnFormInput>
         </BvnFormGroup>
         <BvnRow>
           <BvnCol cols="9">
@@ -66,6 +66,7 @@
 </template>
 
 <script>
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BFormGroup as BvnFormGroup } from 'bootstrap-vue-next/components/BFormGroup';
 import { BProgress as BvnProgress, BProgressBar as BvnProgressBar } from 'bootstrap-vue-next/components/BProgress';
@@ -91,7 +92,21 @@ import { deepCopy, findNextWordPosition, getWordBoundsAtPosition } from '../../s
 
 export default {
   name: 'typing-test',
-  components: { BvnContainer, BvnRow, BvnCol, BvnCard, BvnButton, BvnForm, BvnFormGroup, BvnProgress, BvnProgressBar },
+  components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
+    BvnCard,
+    BvnButton,
+    BvnForm,
+    BvnFormGroup,
+    BvnProgress,
+    BvnProgressBar,
+    BvnFormInput: {
+      ...BvnFormInput,
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
+    }
+  },
 
   data() {
     return {

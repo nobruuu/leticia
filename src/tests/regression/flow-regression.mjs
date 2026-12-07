@@ -37,6 +37,7 @@ const mocks = {
   'bootstrap-vue-next/components/BButton': { BButton: {} },
   'bootstrap-vue-next/components/BCard': { BCard: {}, BCardText: {} },
   'bootstrap-vue-next/components/BInputGroup': { BInputGroup: {} },
+  'bootstrap-vue-next/components/BFormInput': { BFormInput: {} },
   'bootstrap-vue-next/components/BProgress': { BProgress: {}, BProgressBar: {} },
   Constants: constants, eventBus: { default: EventBus }, challengeCoordinator: coordinator,
   Utils: { deepCopy: clone, getObjectFromArray: (a, k, v) => a.find(x => x[k] === v), isEmptyArray: a => !a?.length, isArray: Array.isArray, toHHMMSS: String, getNestedValue: (o, k) => lodash.get(o, k) },

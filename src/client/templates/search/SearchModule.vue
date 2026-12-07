@@ -12,7 +12,7 @@
         <BvnCol cols="10">
           <BvnInputGroup size="lg">
             <!-- Keyboard interaction capture on input (example start) -->
-            <b-form-input
+            <BvnFormInput
               id="query-box"
               name="query-box-full"
               @focus="focus"
@@ -24,7 +24,7 @@
               v-model="query"
               type="text"
               autocomplete="off"
-            ></b-form-input>
+            ></BvnFormInput>
             <!-- Keyboard interaction capture on input (example end) -->
             <BvnButton variant="success" @click="writeQuery">
               <font-awesome-icon :icon="['fas', 'search']"></font-awesome-icon>
@@ -42,7 +42,7 @@
         <BvnCol cols="9">
           <BvnInputGroup size="lg">
             <!-- Keyboard interaction capture on input (example start) -->
-            <b-form-input
+            <BvnFormInput
               id="query-box"
               name="query-box-upper"
               @focus="focus"
@@ -54,7 +54,7 @@
               v-model="query"
               type="text"
               autocomplete="off"
-            ></b-form-input>
+            ></BvnFormInput>
             <!-- Keyboard interaction capture on input (example end) -->
             <BvnButton variant="success" @click="writeQuery">
               <font-awesome-icon :icon="['fas', 'search']"></font-awesome-icon>
@@ -142,6 +142,7 @@
 </template>
 
 <script>
+import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BInputGroup as BvnInputGroup } from 'bootstrap-vue-next/components/BInputGroup';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import {
@@ -168,7 +169,17 @@ const DOCS_PER_PAGE = 10;
 
 export default {
   name: 'search',
-  components: { BvnContainer, BvnRow, BvnCol, BvnButton, BvnInputGroup },
+  components: {
+    BvnContainer,
+    BvnRow,
+    BvnCol,
+    BvnButton,
+    BvnInputGroup,
+    BvnFormInput: {
+      ...BvnFormInput,
+      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
+    }
+  },
 
   data() {
     return {
