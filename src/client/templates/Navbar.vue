@@ -1,32 +1,32 @@
 <template>
   <div>
-    <b-navbar variant="dark" type="dark" class="d-flex justify-content-between align-items-center">
-      <b-navbar-nav>
+    <BvnNavbar variant="dark" :container="false" class="navbar-dark d-flex justify-content-between align-items-center">
+      <BvnNavbarNav>
         <router-link to="/">
-          <b-navbar-brand tag="h1" class="mb-0">LETICIA <sub>v1.0</sub></b-navbar-brand>
+          <BvnNavbarBrand tag="h1" class="mb-0">LETICIA <sub>v1.0</sub></BvnNavbarBrand>
         </router-link>
-        <b-nav-text class="navbar-button" v-if="showBookmarkButtons">
+        <BvnNavText class="navbar-button" v-if="showBookmarkButtons">
           <BvnButton variant="secondary" @click="goBack">
             <font-awesome-icon :icon="['fas', 'arrow-left']"></font-awesome-icon>
             {{ $t("navbar.backButton") }}
           </BvnButton>
-        </b-nav-text>
-        <b-nav-text class="navbar-button" v-if="showCurrentTask">
+        </BvnNavText>
+        <BvnNavText class="navbar-button" v-if="showCurrentTask">
           <BvnButton v-b-modal.current-task variant="info" @click="showTaskModal">
             <font-awesome-icon :icon="['fas', 'tasks']"></font-awesome-icon>
             {{ $t("navbar.currentTask") }}
           </BvnButton>
-        </b-nav-text>
-      </b-navbar-nav>
+        </BvnNavText>
+      </BvnNavbarNav>
 
-      <b-navbar-nav v-if="currentTimer">
-        <b-nav-text class="navbar-text">
+      <BvnNavbarNav v-if="currentTimer">
+        <BvnNavText class="navbar-text">
           <b>{{ currentTimer }}</b>
-        </b-nav-text>
-      </b-navbar-nav>
+        </BvnNavText>
+      </BvnNavbarNav>
 
-      <b-navbar-nav v-if="currentUser">
-        <b-nav-text class="navbar-button" v-if="showBookmarkButtons">
+      <BvnNavbarNav v-if="currentUser">
+        <BvnNavText class="navbar-button" v-if="showBookmarkButtons">
           <BvnButton variant="primary" v-if="showBookmarkDocument" @click="bookmark">
             <font-awesome-icon :icon="['fas', 'bookmark']"></font-awesome-icon>
             {{ $t("navbar.bookmark") }}
@@ -35,24 +35,24 @@
             <font-awesome-icon :icon="['fas', 'file']"></font-awesome-icon>
             {{ $t("navbar.unbookmark") }}
           </BvnButton>
-        </b-nav-text>
-        <b-nav-text class="navbar-button" v-if="showEndSearch">
+        </BvnNavText>
+        <BvnNavText class="navbar-button" v-if="showEndSearch">
           <BvnButton variant="success" @click="endSearch">
             <font-awesome-icon :icon="['fas', 'check']"></font-awesome-icon>
             {{ $t("navbar.finishSearch") }}
           </BvnButton>
-        </b-nav-text>
-        <b-nav-item>
+        </BvnNavText>
+        <BvnNavItem target="_self">
           <font-awesome-icon :icon="['fas', 'user']"></font-awesome-icon>
-        </b-nav-item>
-        <b-nav-text to="/profile" class="navbar-text">
+        </BvnNavItem>
+        <BvnNavText to="/profile" class="navbar-text">
           {{ currentUser.email || currentUser.username }}
-        </b-nav-text>
-        <b-nav-item @click.prevent="logout">
+        </BvnNavText>
+        <BvnNavItem target="_self" @click.prevent="logout">
           <font-awesome-icon icon="sign-out-alt"></font-awesome-icon>
-        </b-nav-item>
-      </b-navbar-nav>
-    </b-navbar>
+        </BvnNavItem>
+      </BvnNavbarNav>
+    </BvnNavbar>
 
     <b-modal
       id="current-task"
@@ -72,6 +72,12 @@
 <script>
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
+import { BNavItem as BvnNavItem, BNavText as BvnNavText } from 'bootstrap-vue-next/components/BNav';
+import {
+  BNavbar as BvnNavbar,
+  BNavbarBrand as BvnNavbarBrand,
+  BNavbarNav as BvnNavbarNav
+} from 'bootstrap-vue-next/components/BNavbar';
 import ActionSender from '../services/ActionSender';
 import BookmarkService from '../services/Bookmark';
 import EventBus from '../modules/eventBus';
@@ -82,7 +88,7 @@ import { toHHMMSS } from '../services/Utils';
 
 export default {
   name: 'navbar',
-  components: { BvnCard, BvnCardText, BvnButton },
+  components: { BvnCard, BvnCardText, BvnButton, BvnNavItem, BvnNavText, BvnNavbar, BvnNavbarBrand, BvnNavbarNav },
 
   data() {
     return {
