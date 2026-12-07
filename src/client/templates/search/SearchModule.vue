@@ -4,7 +4,7 @@
     <div id="full-search" v-if="displayFullSearch">
       <BvnRow class="text-center" align-h="center">
         <BvnCol>
-          <b-img fluid :src="logo"></b-img>
+          <BvnImg fluid :src="logo" />
         </BvnCol>
       </BvnRow>
       <br>
@@ -37,7 +37,7 @@
     <div id="serp-search" v-if="!displayFullSearch">
       <BvnRow class="text-center" align-v="center">
         <BvnCol cols="3">
-          <b-img fluid :src="logo"></b-img>
+          <BvnImg fluid :src="logo" />
         </BvnCol>
         <BvnCol cols="9">
           <BvnInputGroup size="lg">
@@ -147,6 +147,7 @@ import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormI
 import { BInputGroup as BvnInputGroup } from 'bootstrap-vue-next/components/BInputGroup';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BLink as BvnLink } from 'bootstrap-vue-next/components/BLink';
+import { BImg as BvnImg } from 'bootstrap-vue-next/components/BImg';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
@@ -176,6 +177,7 @@ export default {
     BvnRow,
     BvnCol,
     BvnButton,
+    BvnImg,
     BvnLink: {
       ...BvnLink,
       compatConfig: { ...BvnLink.compatConfig, INSTANCE_LISTENERS: false }

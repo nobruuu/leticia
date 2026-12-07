@@ -2,17 +2,20 @@
   <BvnContainer>
     <BvnRow class="text-center" align-v="center">
       <BvnCol>
-        <b-carousel
+        <BvnCarousel
           id="carousel-header"
           background="#ababab"
           img-width="1024"
           img-height="480"
           class="text-carousel"
+          style="background-color: #ababab"
+          role="region"
+          aria-busy="false"
         >
-          <b-carousel-slide :img-src="headerImage">
+          <BvnCarouselSlide :img-src="headerImage">
             <h1>{{ $t("end.message") }}</h1>
-          </b-carousel-slide>
-        </b-carousel>
+          </BvnCarouselSlide>
+        </BvnCarousel>
       </BvnCol>
     </BvnRow>
   </BvnContainer>
@@ -24,11 +27,20 @@ import {
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
+import {
+  BCarousel as BvnCarousel,
+  BCarouselSlide as BvnCarouselSlide
+} from 'bootstrap-vue-next/components/BCarousel';
+import { useProvideDefaults } from 'bootstrap-vue-next/composables/useProvideDefaults';
 import HeaderImage from '../assets/image05.jpg';
 
 export default {
   name: 'end',
-  components: { BvnContainer, BvnRow, BvnCol },
+  components: { BvnContainer, BvnRow, BvnCol, BvnCarousel, BvnCarouselSlide },
+
+  setup() {
+    useProvideDefaults({ BImg: { fluid: true } }, true);
+  },
 
   data() {
     return {

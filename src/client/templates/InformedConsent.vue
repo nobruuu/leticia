@@ -12,7 +12,9 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <b-embed type="iframe" :src="consentDocument"></b-embed>
+      <div class="embed-responsive embed-responsive-16by9">
+        <iframe class="embed-responsive-item" :src="consentDocument"></iframe>
+      </div>
     </BvnRow>
     <br>
     <BvnRow>

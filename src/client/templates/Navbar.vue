@@ -12,7 +12,7 @@
           </BvnButton>
         </BvnNavText>
         <BvnNavText class="navbar-button" v-if="showCurrentTask">
-          <BvnButton v-b-modal.current-task variant="info" @click="showTaskModal">
+          <BvnButton variant="info" @click="showTaskModal">
             <font-awesome-icon :icon="['fas', 'tasks']"></font-awesome-icon>
             {{ $t("navbar.currentTask") }}
           </BvnButton>
@@ -54,24 +54,28 @@
       </BvnNavbarNav>
     </BvnNavbar>
 
-    <b-modal
+    <!-- Keep the Bootstrap 4 modal offset and scrolling without its modal-open body class. -->
+    <BvnModal
       id="current-task"
       ref="current-task"
       size="lg"
       :title="$t('navbar.currentTask')"
-      hide-header-close
+      aria-modal="true"
+      style="top: 56px; overflow-y: auto"
+      no-header-close
       ok-only
     >
       <BvnCard :header="currentTaskObj.title" class="text-center">
         <BvnCardText>{{ currentTaskObj.description }}</BvnCardText>
       </BvnCard>
-    </b-modal>
+    </BvnModal>
   </div>
 </template>
 
 <script>
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard, BCardText as BvnCardText } from 'bootstrap-vue-next/components/BCard';
+import { BModal as BvnModal } from 'bootstrap-vue-next/components/BModal';
 import { BNavItem as BvnNavItem, BNavText as BvnNavText } from 'bootstrap-vue-next/components/BNav';
 import {
   BNavbar as BvnNavbar,
@@ -88,7 +92,20 @@ import { toHHMMSS } from '../services/Utils';
 
 export default {
   name: 'navbar',
-  components: { BvnCard, BvnCardText, BvnButton, BvnNavItem, BvnNavText, BvnNavbar, BvnNavbarBrand, BvnNavbarNav },
+  components: {
+    BvnCard,
+    BvnCardText,
+    BvnButton,
+    BvnNavItem,
+    BvnNavText,
+    BvnNavbar,
+    BvnNavbarBrand,
+    BvnNavbarNav,
+    BvnModal: {
+      ...BvnModal,
+      compatConfig: { ...BvnModal.compatConfig, INSTANCE_ATTRS_CLASS_STYLE: false }
+    }
+  },
 
   data() {
     return {
@@ -259,6 +276,8 @@ export default {
         });
     },
     showTaskModal() {
+      this.$refs['current-task'].show();
+
       let message = {
         type: 'ShowTaskModal',
         source: 'Search',
