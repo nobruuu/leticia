@@ -31,7 +31,7 @@
         </p>
       </BvnCard>
       <br>
-      <BvnRow class="text-right">
+      <BvnRow class="text-end">
         <BvnCol>
           <BvnButton @click="skipInstructions" variant="success">{{ $t("stroopTest.skipInstructionsButton") }}</BvnButton>
         </BvnCol>

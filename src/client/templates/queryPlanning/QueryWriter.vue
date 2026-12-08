@@ -10,7 +10,7 @@
     <br>
     <BvnRow class="space-bottom">
       <BvnCol>
-        <BvnForm id="query-writer" @submit.native="onSubmit" class="full-width">
+        <BvnForm id="query-writer" @submit="onSubmit" class="full-width">
           <BvnRow v-for="q in questions" :key="q.questionId" class="zero-margin">
             <BvnCol>
               <BvnRow v-if="q.type==='multiquery'" class="zero-margin">
@@ -21,7 +21,7 @@
             </BvnCol>
           </BvnRow>
           <br>
-          <BvnRow class="zero-margin text-right">
+          <BvnRow class="zero-margin text-end">
             <BvnCol>
               <BvnButton type="submit" variant="success">{{ $t("queryPlanning.queryWriter.submitButton") }}</BvnButton>
             </BvnCol>

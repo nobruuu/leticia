@@ -117,7 +117,7 @@ try {
   const initial = await state(), order = initial.tasks.map(t => t.searchTaskId);
   assert.deepEqual(order, assigned.map(t => t.searchTaskId));
   assert.equal(latestSnapshot.state.stageIndex, 0);
-  console.log('OK Browser: assignment snapshot precedes navigation; actual Vue 3 compat mounted');
+  console.log('OK Browser: assignment snapshot precedes navigation; actual native Vue 3 mounted');
 
   await page.reload(); await page.waitForURL('**/ready?task=*');
   for (let i = 0; i < 3; i++) {
@@ -245,6 +245,18 @@ try {
   // Temporary routes mount both real Search templates in the existing app.
   // Isolate the extended leaf from its challenge coordinator and intercept only
   // its outgoing navigation. The browser back checks above use the real routes.
+  const paginationGets = [];
+  let pageOneResult;
+  await page.route('**/v1/search?**', async route => {
+    const url = new URL(route.request().url());
+    const pageNumber = Number(url.searchParams.get('p'));
+    paginationGets.push(pageNumber);
+    const response = await route.fetch();
+    const data = await response.json();
+    if (pageNumber === 1) pageOneResult = data.result;
+    if (pageNumber === 2) data.result = { ...data.result, numFound: 25, docs: pageOneResult.docs.slice(0, 1) };
+    return route.fulfill({ response, json: data });
+  });
   const clickPolicies = await page.evaluate(async () => {
     const runtime = window.flowTestRuntime, root = runtime.root();
     const router = runtime.globals().$router, push = router.push.bind(router);
@@ -276,7 +288,7 @@ try {
         return push(location);
       };
       try {
-        await push(fixturePath);
+        await push({ path: fixturePath, query: { q: 'javascript', p: '1' } });
         await root.$nextTick();
         const search = runtime.component('search');
         const actions = [];
@@ -290,10 +302,10 @@ try {
           if (search.serpStatus === 'loading') throw new Error(`Search did not settle: ${path}`);
           await root.$nextTick();
         };
-        search.query = 'javascript'; search.searchQuery(); await waitForSearch();
+        await waitForSearch();
         const found = { total: search.numResults, rendered: search.$el.querySelectorAll('.result-title').length };
         search.numResults = 25; await root.$nextTick();
-        const second = search.$el.querySelector('button[aria-label="Go to page 2"]');
+        const second = [...search.$el.querySelectorAll('.pagination button')].find(button => button.textContent.trim() === '2');
         if (!second) throw new Error(`Missing pagination control: ${path}`);
         second.click();
         const until = Date.now() + 5000;
@@ -301,10 +313,27 @@ try {
           await new Promise(resolve => setTimeout(resolve, 20));
         }
         await waitForSearch();
-        searchChecks.push({ path, ...found, page: Number(router.currentRoute.value.query.p), paginationActions: actions.filter(a => a.type === 'Pagination').length });
+        const current = search.$el.querySelector('.pagination .active .visually-hidden');
+        const pageTwo = { path, ...found, page: Number(router.currentRoute.value.query.p),
+          accessibleName: current?.parentElement.textContent.trim().replace(/\s+/g, ' '),
+          controls: current?.parentElement.getAttribute('aria-controls'),
+          paginationActions: actions.filter(a => a.type === 'Pagination').length };
 
-        // Start the click checks with a fresh leaf. The five-hit response on
-        // synthetic page two can schedule a legacy out-of-range correction.
+        const removeGuard = router.beforeEach(to => (to.path === fixturePath && Number(to.query.p) === 3) ? false : undefined);
+        try {
+          const third = [...search.$el.querySelectorAll('.pagination button')].find(button => button.textContent.trim() === '3');
+          if (!third) throw new Error(`Missing second-page pagination controls: ${path}`);
+          third.click();
+          const deadline = Date.now() + 5000;
+          while (search.paginationNavigation && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
+          pageTwo.cancelled = { routePage: Number(router.currentRoute.value.query.p), selected: search.currentPage,
+            actions: actions.filter(a => a.type === 'Pagination' && a.details.page === 3).length };
+        } finally {
+          removeGuard();
+        }
+        searchChecks.push(pageTwo);
+
+        // Start the click-policy checks on a fresh Search view.
         await push(returnRoute);
         await push(fixturePath);
         await root.$nextTick();
@@ -352,8 +381,13 @@ try {
     }
     return { results, searchChecks };
   });
+  await page.unroute('**/v1/search?**');
+  assert.deepEqual(paginationGets, [1, 2, 1, 2]);
   for (const search of clickPolicies.searchChecks) {
     assert.deepEqual({ total: search.total, rendered: search.rendered, page: search.page, paginationActions: search.paginationActions }, { total: 5, rendered: 5, page: 2, paginationActions: 1 }, search.path);
+    assert.equal(search.accessibleName, '2 (current page)', search.path);
+    assert.equal(search.controls, 'serp-results', search.path);
+    assert.deepEqual(search.cancelled, { routePage: 2, selected: 2, actions: 1 }, search.path);
   }
   for (const current of clickPolicies.results.filter(r => r.variant === 'current')) {
     const previous = clickPolicies.results.find(r => r.variant === 'previous' && r.path === current.path && r.click === current.click);
@@ -364,7 +398,7 @@ try {
       : current.click === 'middle' ? { spa: false, prevented: true, logs: 0 }
       : { spa: false, prevented: false, logs: 1 });
   }
-  console.log('OK Browser: both Search templates execute real search, render five results and paginate with one action');
+  console.log('OK Browser: both Search templates render five results, paginate with one GET/action, and restore the accessible current page after cancellation');
   console.log('OK Browser: both Search templates preserve normal/Ctrl/Cmd/Shift/middle click policy against previous BLink/Router 3');
 
   await navigate('/typing');
@@ -378,7 +412,7 @@ try {
   await runUserFlow(browser, base, flow, tasks);
   assertResourceErrors(resourceErrors, true);
   assert.equal(errors.length, 0, [...new Set(errors.map(e => e.split('\n')[0]))].join('; ')); assert.deepEqual(dialogs, []);
-  console.log('Compatibility warnings:', JSON.stringify([...new Set(warnings)]));
+  console.log('Browser warnings:', JSON.stringify([...new Set(warnings)]));
   console.log('Resource console messages:', JSON.stringify([...new Set(resourceErrors)]));
   console.log(`Flow browser checks passed. ${writes.length} intercepted POSTs; zero server writes; shuffle mocked (${shuffles}).`);
 } finally {

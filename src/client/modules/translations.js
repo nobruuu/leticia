@@ -64,7 +64,8 @@ const translations = {
       searchModule: {
         searchButton: "Search",
         noResultsFound: "No search results found",
-        loadingMessage: "Loading..."
+        loadingMessage: "Loading...",
+        currentPage: "current page"
       },
       taskDescription: {
         continueButton: "Continue"
@@ -311,7 +312,8 @@ const translations = {
       searchModule: {
         searchButton: "Buscar",
         noResultsFound: "No se han encontrado resultados de búsqueda",
-        loadingMessage: "Cargando..."
+        loadingMessage: "Cargando...",
+        currentPage: "página actual"
       },
       taskDescription: {
         continueButton: "Continuar"

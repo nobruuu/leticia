@@ -32,6 +32,7 @@ export default {
       pageId: '',
       doc: {},
       iframeElement: null,
+      leavingPage: false,
       renderPage: false,
       mHandler: new MouseHandler('Page'),
       scHandler: new ScrollHandler('Page'),
@@ -59,7 +60,8 @@ export default {
     }
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
+    this.leavingPage = true;
     this.stopTracking();
     EventBus.$emit('leticia-bookmark-button-status', { status: false, doc: null });
     EventBus.$emit('leticia-current-task', { currentTask: false });
@@ -67,7 +69,7 @@ export default {
 
   methods: {
     startTracking() {
-      if (this._isDestroyed || !this.renderPage || !this.$refs.pageIframe) return;
+      if (this.leavingPage || !this.renderPage || !this.$refs.pageIframe) return;
       this.mouseMoveListener = throttle(this.move, 250);
       this.mouseClickListener = this.click;
       this.scrollListener = throttle(this.scroll, 250);

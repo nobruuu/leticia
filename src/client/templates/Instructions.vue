@@ -5,7 +5,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCard :img-src="image" img-placement="end" :img-attrs="{ class: 'card-img-right' }">
+      <BvnCard :img-src="image" img-placement="end">
         <BvnCardText>
           {{ instructions }}
         </BvnCardText>
@@ -13,7 +13,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCol class="text-right">
+      <BvnCol class="text-end">
         <BvnButton @click="nextStage" variant="success">{{ $t("instructions.continueButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>

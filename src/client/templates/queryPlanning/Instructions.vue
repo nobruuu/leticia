@@ -5,7 +5,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCard :img-src="image" img-placement="end" :img-attrs="{ class: 'card-img-right' }">
+      <BvnCard :img-src="image" img-placement="end">
         <BvnCardText>
           <!-- TODO Task Description (Short) -->
           <p></p>
@@ -16,7 +16,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCol class="text-right">
+      <BvnCol class="text-end">
         <BvnButton @click="nextStage" variant="success">{{ $t("queryPlanning.instructions.goButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>

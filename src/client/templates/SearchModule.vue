@@ -103,17 +103,22 @@
         </BvnRow>
         <BvnRow>
           <BvnCol>
-            <b-pagination
-              v-model="currentPage"
+            <BvnPagination
+              :model-value="currentPage"
               :total-rows="numResults"
               :per-page="perPage"
               align="center"
-              @input="pagination"
-              @auxclick.native.prevent.stop
+              aria-controls="serp-results"
+              label-page=""
+              @update:model-value="pagination"
+              @auxclick.prevent.stop
               first-number
               last-number
-              use-router
-            ></b-pagination>
+            >
+              <template #page="{ page, active }">
+                {{ page }}<span v-if="active" class="visually-hidden"> ({{ $t('search.searchModule.currentPage') }})</span>
+              </template>
+            </BvnPagination>
             <!--
             <b-pagination-nav
               v-model="currentPage"
@@ -143,6 +148,7 @@
 </template>
 
 <script>
+import { BPagination as BvnPagination } from 'bootstrap-vue-next/components/BPagination';
 import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BInputGroup as BvnInputGroup } from 'bootstrap-vue-next/components/BInputGroup';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
@@ -178,15 +184,10 @@ export default {
     BvnCol,
     BvnButton,
     BvnImg,
-    BvnLink: {
-      ...BvnLink,
-      compatConfig: { ...BvnLink.compatConfig, INSTANCE_LISTENERS: false }
-    },
+    BvnLink,
     BvnInputGroup,
-    BvnFormInput: {
-      ...BvnFormInput,
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
-    }
+    BvnPagination,
+    BvnFormInput
   },
 
   data() {
@@ -210,6 +211,7 @@ export default {
       searchResults: [],
       numResults: 0,
       currentPage: 1,
+      paginationNavigation: null,
       perPage: DOCS_PER_PAGE
     }
   },
@@ -265,7 +267,8 @@ export default {
     this.resetBookmarks();
   },
 
-  beforeDestroy() {
+  beforeUnmount() {
+    this.paginationNavigation = null;
     window.removeEventListener('mousemove', this.mouseMoveListener);
     window.removeEventListener('click', this.mouseClickListener);
     window.removeEventListener('scroll', this.scrollListener);
@@ -290,7 +293,7 @@ export default {
       
       // dgacitua: Send search request
       this.query = this.query || this.$route.query.q || '';
-      this.currentPage = this.$route.query.p || 1;
+      this.currentPage = Number(this.$route.query.p) || 1;
 
       if (this.query.length > 0 && this.query !== '*') {
         this.serpStatus = 'loading';
@@ -380,14 +383,31 @@ export default {
         .then(res => console.log(res.data))
         .catch(err => console.error(err));
     },
-    pagination(page) {
-      let act = this.actionHandler.pagination(null, page);
+    async pagination(page) {
+      const nextPage = Number(page) || 1;
+      if (nextPage === this.currentPage) return;
+      this.currentPage = nextPage;
+      const act = this.actionHandler.pagination(null, page);
 
       this.sender.sendGenericAction(act)
         .then(res => console.log(res.data))
         .catch(err => console.error(err));
 
-      this.$router.push({ path: '/search', query: { task: this.taskId, q: this.query, p: (page || 1) }});
+      const navigation = this.$router.push(this.queryPage(nextPage));
+      this.paginationNavigation = navigation;
+      try {
+        await navigation;
+      }
+      catch (error) {
+        console.error('Error while changing search page', error);
+      }
+      finally {
+        // A cancelled navigation must leave the confirmed page selected.
+        if (this.paginationNavigation === navigation) {
+          this.paginationNavigation = null;
+          this.currentPage = Number(this.$route.query.p) || 1;
+        }
+      }
     },
     searchResultClick(evt, doc) {
       this.$store.commit({ type: 'setLastVisitedDoc', doc });
@@ -467,7 +487,7 @@ export default {
   color: #4d5156;
 }
 
-.result-snippet >>> .hl {
+.result-snippet :deep(.hl) {
   font-style: normal;
   font-weight: bold;
 }

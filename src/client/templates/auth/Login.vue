@@ -12,7 +12,7 @@
             <h3>{{ $t("emailAuth.loginTitle") }}</h3>
           </div>
           <br>
-          <BvnForm name="login-form" @submit.native.prevent="handleLogin">
+          <BvnForm name="login-form" @submit.prevent="handleLogin">
             <div>
               <!-- Email -->
               <div id="login-email">
@@ -51,8 +51,8 @@
                 {{ message }}
               </div>
               <!-- Submit -->
-              <div class="form-group">
-                <BvnButton class="btn-block" type="submit" variant="success">{{ $t("emailAuth.submitLogin") }}</BvnButton>
+              <div class="mb-3">
+                <BvnButton class="w-100" type="submit" variant="success">{{ $t("emailAuth.submitLogin") }}</BvnButton>
               </div>
             </div>
           </BvnForm>
@@ -137,11 +137,7 @@ export default {
     BvnCard,
     BvnButton,
     BvnForm,
-    BvnFormInput: {
-      ...BvnFormInput,
-      // Keep the Vue 3 model contract while the app runs in compat mode.
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false }
-    }
+    BvnFormInput
   },
   data() {
     return {

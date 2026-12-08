@@ -16,12 +16,12 @@
     </BvnRow>
     <br>
     <BvnCard>
-      <BvnForm @submit.native.stop.prevent>
+      <BvnForm @submit.stop.prevent>
         <div id="sample-text">
           <i>{{ currentSample.text }}</i>
         </div>
         <br>
-        <BvnFormGroup :id="`label-${currentSample.id}`" class="form-group">
+        <BvnFormGroup :id="`label-${currentSample.id}`" class="mb-3">
           <BvnFormInput
             :id="`input-${currentSample.id}`"
             :name="`input-${currentSample.id}`"
@@ -47,10 +47,10 @@
               </BvnProgressBar>
             </BvnProgress>
           </BvnCol>
-          <BvnCol v-if="!isLastSlide" cols="3" class="text-right">
+          <BvnCol v-if="!isLastSlide" cols="3" class="text-end">
             <BvnButton variant="primary" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.nextButton") }}</BvnButton>
           </BvnCol>
-          <BvnCol v-if="isLastSlide" cols="3" class="text-right">
+          <BvnCol v-if="isLastSlide" cols="3" class="text-end">
             <BvnButton variant="success" :disabled="!isValidInput" @click="nextSample">{{ $t("typingTest.finishButton") }}</BvnButton>
           </BvnCol>
         </BvnRow>
@@ -102,10 +102,7 @@ export default {
     BvnFormGroup,
     BvnProgress,
     BvnProgressBar,
-    BvnFormInput: {
-      ...BvnFormInput,
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
-    }
+    BvnFormInput
   },
 
   data() {

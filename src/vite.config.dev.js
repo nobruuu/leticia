@@ -6,7 +6,7 @@ import vue from '@vitejs/plugin-vue'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    vue({ template: { compilerOptions: { compatConfig: { MODE: 2 } } } })
+    vue()
   ],
   define: {
     __VUE_OPTIONS_API__: true,
@@ -18,7 +18,6 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      vue: '@vue/compat',
       '@': fileURLToPath(new URL('./client', import.meta.url))
     }
   },

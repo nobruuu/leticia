@@ -8,7 +8,7 @@
       </BvnCol>
     </BvnRow>
     <br>
-    <BvnRow class="text-right">
+    <BvnRow class="text-end">
       <BvnCol>
         <BvnButton @click="nextStage" variant="success">{{ $t("queryPlanning.taskDescription.nextStageButton") }}</BvnButton>
       </BvnCol>

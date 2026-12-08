@@ -1,9 +1,9 @@
-// No API/Mongo writes. Exercise the actual Vue compat component scripts with controlled IO.
+// No API/Mongo writes. Exercise the actual Vue 3 component scripts with controlled IO.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { SourceTextModule, SyntheticModule } from 'node:vm';
-import CompatVue from '@vue/compat';
+import { createRenderer } from 'vue';
 import lodash from 'lodash';
 import EventBus from '../../client/modules/eventBus.js';
 import * as coordinator from '../../client/modules/challengeCoordinator.js';
@@ -38,6 +38,7 @@ const mocks = {
   'bootstrap-vue-next/components/BCard': { BCard: {}, BCardText: {} },
   'bootstrap-vue-next/components/BInputGroup': { BInputGroup: {} },
   'bootstrap-vue-next/components/BFormInput': { BFormInput: {} },
+  'bootstrap-vue-next/components/BPagination': { BPagination: {} },
   'bootstrap-vue-next/components/BImg': { BImg: {} },
   'bootstrap-vue-next/components/BLink': { BLink: {} },
   'bootstrap-vue-next/components/BModal': { BModal: {} },
@@ -65,8 +66,6 @@ async function component(name) {
   return module.namespace.default;
 }
 // Mount actual Options API instances in Vue 3 without a browser or DOM mocks.
-const { createRenderer, configureCompat } = CompatVue;
-configureCompat({ MODE: 2 });
 const renderer = createRenderer({
   createElement: () => ({ children: [] }),
   createText: text => ({ text }), createComment: text => ({ text }),
@@ -221,6 +220,62 @@ await check('Document click stores selection before Router navigation; no params
       const modified = { ...receiver, $router: { push: () => assert.fail('Modified click must not use SPA navigation') } };
       await Search.methods.searchResultClick.call(modified, { ...click, preventDefault: () => assert.fail('Modified click must keep browser default') }, doc);
     }
+  }
+});
+
+await check('Pagination ignores repeats and restores the confirmed page after failed or replaced navigation', async () => {
+  for (const name of ['SearchModule', 'search/SearchModule']) {
+    const Search = await component(name);
+    const navigation = [];
+    const actions = [];
+    const receiver = {
+      currentPage: 1,
+      paginationNavigation: null,
+      query: 'javascript',
+      taskId: 'task01',
+      $route: { query: { p: '1' } },
+      actionHandler: { pagination: (_, page) => ({ type: 'Pagination', page }) },
+      sender: { sendGenericAction: async action => { actions.push(action); return { data: {} }; } },
+      $router: { push: location => {
+        const wait = deferred();
+        navigation.push({ location, ...wait });
+        return wait.promise;
+      } },
+      queryPage: Search.methods.queryPage
+    };
+    const paginate = page => Search.methods.pagination.call(receiver, page);
+    const cancelled = paginate(2);
+    await paginate('2');
+    assert.deepEqual(actions, [{ type: 'Pagination', page: 2 }]);
+    assert.equal(navigation.length, 1);
+    navigation[0].resolve({ type: 4 }); // Vue Router aborted navigation.
+    await cancelled;
+    assert.equal(receiver.currentPage, 1);
+
+    const replaced = paginate(2), latest = paginate(3);
+    navigation[1].resolve({ type: 8 }); // A subsequent navigation replaced it.
+    await replaced;
+    assert.equal(receiver.currentPage, 3);
+    assert.equal(navigation[2].location.path, name === 'SearchModule' ? '/search' : '/extended-challenge/search');
+    assert.deepEqual(navigation[2].location.query, { task: 'task01', q: 'javascript', p: 3 });
+    receiver.$route.query.p = '3';
+    navigation[2].resolve();
+    await latest;
+    assert.equal(receiver.currentPage, 3);
+
+    const rejected = paginate(2);
+    const rejectError = new Error('Expected navigation error');
+    const errors = [], report = console.error;
+    try {
+      console.error = (...args) => errors.push(args);
+      navigation[3].reject(rejectError);
+      await rejected;
+    } finally {
+      console.error = report;
+    }
+    assert.equal(errors[0]?.[1], rejectError);
+    assert.equal(receiver.currentPage, 3);
+    assert.deepEqual(actions.map(action => action.page), [2, 2, 3, 2]);
   }
 });
 

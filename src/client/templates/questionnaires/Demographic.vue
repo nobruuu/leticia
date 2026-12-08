@@ -5,7 +5,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnForm id="demographic" @submit.native="submitDemographic">
+      <BvnForm id="demographic" @submit="submitDemographic">
         <!-- Example -->
         <!--
         <div>
@@ -33,12 +33,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-sex"
               v-model="form.sex"
               :options="sex"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -69,12 +69,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-handedness"
               v-model="form.handedness"
               :options="handedness"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -85,12 +85,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-language"
               v-model="form.language"
               :options="language"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -116,12 +116,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-keyboard"
               v-model="form.keyboardLayout"
               :options="keyboardLayout"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -147,12 +147,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-searchengine"
               v-model="form.searchEngine"
               :options="searchEngine"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -181,12 +181,12 @@
             {{ $t("demographic.educationHint") }}
           </div>
           <div>
-            <b-form-select
+            <BvnFormSelect
               id="input-education"
               v-model="form.education"
               :options="educationLevels"
               required>
-            </b-form-select>
+            </BvnFormSelect>
           </div>
           <br>
         </div>
@@ -213,12 +213,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-student"
               v-model="form.isStudent"
               :options="isStudent"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -229,12 +229,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-dyslexia"
               v-model="form.hasDyslexia"
               :options="hasDyslexia"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -245,12 +245,12 @@
             <span class="form-asterisk">*</span>
           </div>
           <div>
-            <b-form-radio-group
+            <BvnFormRadioGroup
               id="input-colorblindness"
               v-model="form.hasColorBlindness"
               :options="hasColorBlindness"
               required>
-            </b-form-radio-group>
+            </BvnFormRadioGroup>
           </div>
           <br>
         </div>
@@ -363,7 +363,7 @@
         </div>
         <!-- Submit -->
         <BvnRow>
-          <BvnCol class="text-right">
+          <BvnCol class="text-end">
             <BvnButton type="submit" variant="success">
               {{ $t("demographic.submitButtton") }}
             </BvnButton>
@@ -380,6 +380,8 @@
 </template>
 
 <script>
+import { BFormRadioGroup as BvnFormRadioGroup } from 'bootstrap-vue-next/components/BFormRadio';
+import { BFormSelect as BvnFormSelect } from 'bootstrap-vue-next/components/BFormSelect';
 import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
@@ -406,10 +408,9 @@ export default {
     BvnCol,
     BvnButton,
     BvnForm,
-    BvnFormInput: {
-      ...BvnFormInput,
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false }
-    }
+    BvnFormRadioGroup,
+    BvnFormSelect,
+    BvnFormInput
   },
 
   data() {

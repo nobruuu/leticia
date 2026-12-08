@@ -1,13 +1,13 @@
 <template>
   <BvnContainer>
     <BvnRow>
-      <BvnCard :img-src="image" img-placement="end" :img-attrs="{ class: 'card-img-right' }">
+      <BvnCard :img-src="image" img-placement="end">
         <BvnCardText>{{ $t("search.taskReady.instructions") }}</BvnCardText>
       </BvnCard>
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCol class="text-right zero-margin">
+      <BvnCol class="text-end zero-margin">
         <BvnButton type="button" variant="success" @click="nextStage">{{ $t("search.taskReady.nextStageButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>

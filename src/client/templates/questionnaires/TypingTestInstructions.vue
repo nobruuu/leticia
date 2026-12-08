@@ -5,7 +5,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCard :img-src="image" img-placement="end" :img-attrs="{ class: 'card-img-right' }">
+      <BvnCard :img-src="image" img-placement="end">
         <BvnCardText>
           <p>{{ $t("typingTest.instructions[0]") }}</p>
           <p>{{ $t("typingTest.instructions[1]") }}</p>
@@ -16,7 +16,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnCol class="text-right">
+      <BvnCol class="text-end">
         <BvnButton @click="nextStage" variant="success">{{ $t("typingTest.nextStageButton") }}</BvnButton>
       </BvnCol>
     </BvnRow>

@@ -6,7 +6,7 @@
     <br>
     <BvnRow class="space-bottom">
       <BvnCol>
-        <BvnForm id="taskform" @submit.native="onSubmit" class="full-width">
+        <BvnForm id="taskform" @submit="onSubmit" class="full-width">
           <BvnRow v-for="q in questions" :key="q.questionId" class="zero-margin">
             <BvnCol>
               <BvnRow v-if="q.type==='input'" :id="q.questionId" class="zero-margin">
@@ -34,7 +34,7 @@
           </BvnRow>
           <br>
           <BvnRow>
-            <BvnCol class="text-right zero-margin">
+            <BvnCol class="text-end zero-margin">
               <BvnButton type="submit" variant="success">{{ $t("questionnaire.submitButtton") }}</BvnButton>
             </BvnCol>
           </BvnRow>

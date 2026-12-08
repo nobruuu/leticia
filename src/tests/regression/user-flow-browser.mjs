@@ -86,6 +86,9 @@ export async function runUserFlow(browser, base, flow, tasks) {
     assert.match(await page.locator('.progress').innerText(), /0%\s*completed/);
     console.log('OK User flow: auth guard, native login validation, one API submission, translated progress');
     await page.locator('#leticia-content .btn-success').click(); await expectPath('/consent');
+    const consentFrame = await page.locator('.ratio-16x9 iframe').boundingBox();
+    assert(consentFrame && Math.abs(consentFrame.width / consentFrame.height - 16 / 9) < 0.015,
+      'Consent document must retain its 16:9 aspect ratio');
     await page.locator('button[type=submit]').click(); assert.equal(postCount('/v1/consent'), 0);
     await page.locator('[name="consent-name"]').fill('Regression Fixture');
     await page.locator('[name="consent-email"]').fill(user.email);

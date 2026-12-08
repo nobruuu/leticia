@@ -19,11 +19,11 @@
             <BvnCol>
               <BvnRow>
                 <BvnCol>
-                  <BvnButton class="btn-block" variant="danger" @click="googleLogin" v-if="enableGoogleLogin">
+                  <BvnButton class="w-100" variant="danger" @click="googleLogin" v-if="enableGoogleLogin">
                     <font-awesome-icon :icon="['fab', 'google']"></font-awesome-icon>
                     {{ $t("oauth.googleLogin") }}
                   </BvnButton>
-                  <BvnButton class="btn-block" variant="primary" @click="facebookLogin" v-if="enableFacebookLogin">
+                  <BvnButton class="w-100" variant="primary" @click="facebookLogin" v-if="enableFacebookLogin">
                     <font-awesome-icon :icon="['fab', 'facebook']"></font-awesome-icon>
                     {{ $t("oauth.facebookLogin") }}
                   </BvnButton>
@@ -32,13 +32,13 @@
               <br>
               <BvnRow v-if="enableEmailLogin">
                 <BvnCol>
-                  <BvnButton class="btn-block" variant="info" to="register" target="_self" :role="null">
+                  <BvnButton class="w-100" variant="info" to="register" target="_self" :role="null">
                     <font-awesome-icon :icon="['fas', 'envelope']"></font-awesome-icon>
                     {{ $t("oauth.register") }}
                   </BvnButton>
                 </BvnCol>
                 <BvnCol>
-                  <BvnButton class="btn-block" variant="info" to="login" target="_self" :role="null">
+                  <BvnButton class="w-100" variant="info" to="login" target="_self" :role="null">
                     <font-awesome-icon :icon="['fas', 'sign-in-alt']"></font-awesome-icon>
                     {{ $t("oauth.login") }}
                   </BvnButton>

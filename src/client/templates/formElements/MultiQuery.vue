@@ -54,10 +54,7 @@ export default {
     BvnRow,
     BvnCol,
     BvnButton,
-    BvnFormInput: {
-      ...BvnFormInput,
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
-    }
+    BvnFormInput
   },
 
   props: [

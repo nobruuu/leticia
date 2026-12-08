@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BvnNavbar variant="dark" :container="false" class="navbar-dark d-flex justify-content-between align-items-center">
+    <BvnNavbar variant="dark" :container="false" data-bs-theme="dark" class="d-flex justify-content-between align-items-center">
       <BvnNavbarNav>
         <router-link to="/">
           <BvnNavbarBrand tag="h1" class="mb-0">LETICIA <sub>v1.0</sub></BvnNavbarBrand>
@@ -54,7 +54,6 @@
       </BvnNavbarNav>
     </BvnNavbar>
 
-    <!-- Keep the Bootstrap 4 modal offset and scrolling without its modal-open body class. -->
     <BvnModal
       id="current-task"
       ref="current-task"
@@ -101,10 +100,7 @@ export default {
     BvnNavbar,
     BvnNavbarBrand,
     BvnNavbarNav,
-    BvnModal: {
-      ...BvnModal,
-      compatConfig: { ...BvnModal.compatConfig, INSTANCE_ATTRS_CLASS_STYLE: false }
-    }
+    BvnModal
   },
 
   data() {

@@ -32,10 +32,7 @@ import KeystrokeHandler from '../../trackers/KeystrokeHandler';
 export default {
   name: 'paragraph',
   components: {
-    BvnFormTextarea: {
-      ...BvnFormTextarea,
-      compatConfig: { ...BvnFormTextarea.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
-    }
+    BvnFormTextarea
   },
 
   props: [
@@ -81,14 +78,6 @@ export default {
 
 .text-center {
   text-align: center;
-}
-
-.text-left {
-  text-align: left;
-}
-
-.text-right {
-  text-align: right;
 }
 
 .zero-margin {

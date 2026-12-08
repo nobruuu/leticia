@@ -7,7 +7,7 @@ import vue from '@vitejs/plugin-vue'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    vue({ template: { compilerOptions: { compatConfig: { MODE: 2 } } } }),
+    vue(),
     legacy({
       targets: ['ie >= 11'],
       additionalLegacyPolyfills: ['regenerator-runtime/runtime']
@@ -23,7 +23,6 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      vue: '@vue/compat',
       '@': fileURLToPath(new URL('./client', import.meta.url))
     }
   }

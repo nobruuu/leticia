@@ -8,7 +8,7 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <BvnForm id="exit-survey" @submit.native="onSubmit">
+      <BvnForm id="exit-survey" @submit="onSubmit">
         <!-- Questions -->
         <BvnRow v-for="q in questions" :key="q.questionId"  class="zero-margin">
           <BvnCol>
@@ -29,7 +29,7 @@
         </BvnRow>
         <!-- Submit -->
         <BvnRow>
-          <BvnCol class="text-right">
+          <BvnCol class="text-end">
             <BvnButton type="submit" variant="success">{{ $t("exitSurvey.submitButtton") }}</BvnButton>
           </BvnCol>
         </BvnRow>

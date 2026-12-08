@@ -31,10 +31,7 @@ import KeystrokeHandler from '../../trackers/KeystrokeHandler';
 export default {
   name: 'input',
   components: {
-    BvnFormInput: {
-      ...BvnFormInput,
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false, INSTANCE_LISTENERS: false }
-    }
+    BvnFormInput
   },
 
   props: [
@@ -80,14 +77,6 @@ export default {
 
 .text-center {
   text-align: center;
-}
-
-.text-left {
-  text-align: left;
-}
-
-.text-right {
-  text-align: right;
 }
 
 .zero-margin {

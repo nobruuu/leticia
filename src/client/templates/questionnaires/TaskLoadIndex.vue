@@ -11,7 +11,7 @@
     <br>
     <div>
       <BvnRow>
-        <BvnForm id="nasa-tlx" @submit.native="onSubmit">
+        <BvnForm id="nasa-tlx" @submit="onSubmit">
           <!-- Questions -->
           <BvnRow v-for="q in questions" :key="q.questionId"  class="zero-margin">
             <BvnCol>
@@ -35,7 +35,7 @@
           </BvnRow>
           <!-- Submit -->
           <BvnRow>
-            <BvnCol class="text-right">
+            <BvnCol class="text-end">
               <BvnButton type="submit" variant="success">{{ $t("taskLoadIndex.submitButtton") }}</BvnButton>
             </BvnCol>
           </BvnRow>

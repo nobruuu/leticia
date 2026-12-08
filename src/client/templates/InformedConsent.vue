@@ -12,8 +12,8 @@
     </BvnRow>
     <br>
     <BvnRow>
-      <div class="embed-responsive embed-responsive-16by9">
-        <iframe class="embed-responsive-item" :src="consentDocument"></iframe>
+      <div class="ratio ratio-16x9 px-0">
+        <iframe :src="consentDocument"></iframe>
       </div>
     </BvnRow>
     <br>
@@ -23,7 +23,7 @@
           {{ $t("informedConsent.instructions2") }}
         </div>
         <br>
-        <BvnForm id="exit-survey" @submit.native="acceptConsent">
+        <BvnForm id="exit-survey" @submit="acceptConsent">
           <!-- Questions -->
           <BvnRow>
             <BvnCol>
@@ -60,7 +60,7 @@
               </div>
               <!-- Acepto -->
               <div class="zero-margin">
-                <b-form-checkbox
+                <BvnFormCheckbox
                   id="checkbox-accept"
                   name="checkbox-accept"
                   v-model="form.accept"
@@ -70,7 +70,7 @@
                 >
                   <b>{{ $t("informedConsent.acceptance") }}</b>
                   <span class="form-asterisk">*</span>
-                </b-form-checkbox>
+                </BvnFormCheckbox>
               </div>
             </BvnCol>
           </BvnRow>
@@ -78,10 +78,10 @@
           <!-- Buttons -->
           <BvnRow>
             <BvnCol cols="4" offset="2" class="text-center">
-              <BvnButton class="btn-block" to="/" variant="link" target="_self" :role="null">{{ $t("informedConsent.backButton") }}</BvnButton>
+              <BvnButton class="w-100" to="/" variant="link" target="_self" :role="null">{{ $t("informedConsent.backButton") }}</BvnButton>
             </BvnCol>
             <BvnCol cols="4" class="text-center">
-              <BvnButton class="btn-block" type="submit" variant="success">{{ $t("informedConsent.continueButton") }}</BvnButton>
+              <BvnButton class="w-100" type="submit" variant="success">{{ $t("informedConsent.continueButton") }}</BvnButton>
             </BvnCol>
           </BvnRow>
         </BvnForm>
@@ -96,6 +96,7 @@
 </template>
 
 <script>
+import { BFormCheckbox as BvnFormCheckbox } from 'bootstrap-vue-next/components/BFormCheckbox';
 import { BFormInput as BvnFormInput } from 'bootstrap-vue-next/components/BFormInput';
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
@@ -121,10 +122,8 @@ export default {
     BvnCol,
     BvnButton,
     BvnForm,
-    BvnFormInput: {
-      ...BvnFormInput,
-      compatConfig: { ...BvnFormInput.compatConfig, COMPONENT_V_MODEL: false }
-    }
+    BvnFormCheckbox,
+    BvnFormInput
   },
 
   data() {
@@ -187,14 +186,6 @@ export default {
 
 .text-center {
   text-align: center;
-}
-
-.text-left {
-  text-align: left;
-}
-
-.text-right {
-  text-align: right;
 }
 
 .zero-margin {

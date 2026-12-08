@@ -188,10 +188,10 @@ Pruebas dirigidas con otra cuenta E2E si corresponde:
   helper contra un build real con sentinel inyectado y E2E manual. No se arrancó
   infraestructura ni se escribieron registros de la aplicación.
 
-## EventBus, determinismo de flujo y navegación (Vue compat)
+## EventBus, determinismo de flujo y navegación (Vue 3)
 
 `npm run test:flow` usa Node y los scripts reales de componentes Options API con I/O
-controlada y el renderer de Vue 3 compat, sin Jest/Vitest ni escrituras API/Mongo. Comprueba sincronía/payload/orden
+controlada y el renderer de Vue 3, sin Jest/Vitest ni escrituras API/Mongo. Comprueba sincronía/payload/orden
 y `$off` del adaptador mitt, reemplazo del coordinador al reentrar, supervivencia
 tras destruir Challenge, índice 0, asignación persistida antes de navegar, tasks y
 flow conservados, rechazo de snapshots incompatibles, guardados lentos antes del
@@ -201,7 +201,7 @@ Los errores de snapshot provocados por el test son intencionales.
 El coordinador permanece activo al navegar desde `/challenge` a sus vistas hermanas.
 Al reentrar, se reemplaza únicamente el coordinador anterior; el avance global,
 UserHub y logout lo retiran y esperan cualquier transición interna pendiente.
-No se elimina en `beforeDestroy`. La inicialización también cuenta como transición
+El desmontaje de Challenge no lo elimina. La inicialización también cuenta como transición
 pendiente. Los eventos del bus siguen siendo síncronos; los avances esperan su
 snapshot antes de navegar y descartan dobles emisiones mientras están pendientes.
 
@@ -217,7 +217,7 @@ publicado. Conserva los GET reales de flow/tasks/search/documentos y bloquea el
 shuffle y todos los POST mediante fixtures. No escribe datos experimentales.
 `browser-runtime.mjs` obtiene app/router/store mediante `__vue_app__` y las
 propiedades globales de Vue 3. La búsqueda privada de VNodes queda limitada al
-helper de test: sólo permite inspeccionar timer/validator y montar las dos vistas
+helper de test: sólo permite inspeccionar el timer y montar las dos vistas
 Search reales; no agrega instrumentación al código productivo.
 
 Comprueba snapshot inicial antes de navegar, recarga/reentrada con índice 0 y orden
@@ -265,16 +265,13 @@ smoke y `test:persistence` read-only; no sustituyen un estudio E2E con escritura
 ya existente fuera del repositorio (montarlo en el contenedor si corresponde).
 
 
-## Montaje del frontend con compat
+## Montaje del frontend con Vue 3 nativo
 
-El frontend usa Vue 3.5.45 y `@vue/compat` de la misma versión. Vite aliasa todos
-los imports `vue` a `@vue/compat`; tanto el compilador como el runtime usan modo 2
-explícito para conservar BootstrapVue 2/Bootstrap 4 y los componentes Options API.
-`client/modules/compat.js` centraliza el runtime sin silenciar advertencias.
-
-El bootstrap registra Router, Vuex, i18n, BootstrapVue, cookies y componentes
-mediante `createApp`. Los servicios importan Axios directamente y los formularios
-usan la validación HTML. i18n usa `legacy: true` para conservar `$t`/`$i18n`.
+El frontend usa Vue 3.5.45, Bootstrap 5.3.9 y BootstrapVueNext 1.2.2. El
+bootstrap usa `createApp` para registrar Router, Vuex, i18n, cookies y los
+componentes globales de iconos y selectores. Los formularios conservan la
+validación HTML, los servicios importan Axios directamente e i18n conserva
+`legacy: true` para `$t` y `$i18n`.
 
 `test:flow` monta los scripts reales con un renderer sin DOM. Invoca sus hooks
 `mounted` de forma explícita para controlar promesas y utiliza `app.unmount()`
@@ -292,23 +289,13 @@ docker run --rm --pull=never --network container:leticia-webapp \
   --entrypoint node IMAGEN_LOCAL_CON_PLAYWRIGHT /tmp/frontend-bootstrap.mjs
 ```
 
-Deuda temporal que no equivale a un error fatal de montaje:
+La altura de `#app` sigue propagándose al visor de documentos y la prueba
+de navegador comprueba tanto su geometría como la limpieza del iframe.
+La suite dirigida comprueba que la paginación restaure la página confirmada
+cuando el router cancela o reemplaza una navegación. El test de navegador
+comprueba un GET y una acción Pagination por selección explícita en ambas
+variantes de Search.
 
-- Vue compat: render functions heredadas y `beforeDestroy`; se mantienen en modo 2.
-  Vue 3 conserva el contenedor de montaje: `#app` propaga height: 100% para que
-  el iframe conserve la altura útil del layout anterior, comprobada en el browser.
-- Router: `currentRoute` es un ref; las lecturas imperativas usan `.value`.
-  El browser funcional usa el router montado y conserva las assertions anteriores.
-- BootstrapVue: se conserva su capa compat de render/slots/eventos y PortalVue 2.
-  `bootstrapVueCompat.js` limita la directiva model local de checkbox/radio/select
-  a sincronización DOM: sus renders Vue 2 ya registran change y no proporcionan
-  el setter nativo de Vue 3. La paginación usa el valor del evento input porque
-  compat ejecuta el listener antes de actualizar v-model. No cambia el umbral de
-  bookmarks. El build advierte sobre anotaciones `PURE`; el detector antiguo de
-  múltiples Vue compara constructor/app aunque ambos usan el mismo runtime compat.
-- i18n: el modo legacy está deprecado en v11. La interpolación de progreso usa
-  `i18n-t`/`keypath` en UserHub y TypingTest, conservando los textos existentes.
-- Tests: `node:vm` usa módulos experimentales; el renderer controlado no certifica
-  el DOM ni la interacción completa con los widgets retenidos.
-- Otros: CSS `>>>`/`/deep/` deprecado, bundles grandes, dependencias históricas.
-  El target legacy conservado no certifica soporte IE con Vue 3.
+El renderer controlado usa módulos experimentales de `node:vm` y la
+interacción completa con controles se comprueba en Chromium. El target legacy
+del build no certifica soporte para IE con Vue 3.

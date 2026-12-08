@@ -29,7 +29,7 @@ async function snapshot() {
     const app = document.getElementById('app').__vue_app__;
     const root = app._container._vnode.component.proxy;
     return {
-      vue: app.version, mounted: root.$el.isConnected,
+      vue: app.version, native: typeof app.config.compatConfig === 'undefined', mounted: root.$el.isConnected,
       path: root.$router.currentRoute.value.path,
       name: root.$router.currentRoute.value.name,
       stageIndex: root.$store.state.stageIndex,
@@ -50,14 +50,14 @@ try {
   await page.goto(base + '/');
   await page.waitForSelector('#app #leticia-app');
   let current = await snapshot();
-  assert.equal(current.vue, '3.5.45'); assert.equal(current.mounted, true);
+  assert.equal(current.vue, '3.5.45'); assert.equal(current.native, true); assert.equal(current.mounted, true);
   assert.equal(current.path, '/'); assert.equal(current.stageIndex, 0); assert.equal(current.accepted, true);
   assert(current.title && current.title !== 'home.title');
   assert((await page.locator('#leticia-app').innerText()).includes(current.title));
-  assert.equal(await page.locator('nav.navbar').count(), 1);
+  assert.equal(await page.locator('nav.navbar[data-bs-theme=dark]').count(), 1);
   assert.equal(current.cookies, 'function');
   assert(current.components.includes('font-awesome-icon') && current.components.includes('v-select'));
-  console.log('OK Vue 3 root, BootstrapVue navbar, Vuex restore, i18n and retained plugins');
+  console.log('OK Vue 3 root, BootstrapVueNext navbar, Vuex restore, i18n and retained plugins');
   await navigate('/oauth'); assert.equal((await snapshot()).path, '/oauth');
   await navigate('/login'); await page.waitForSelector('#input-password');
   assert.equal((await snapshot()).path, '/login');

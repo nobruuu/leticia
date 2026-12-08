@@ -192,18 +192,10 @@ y object-inspect. npm también normaliza metadatos license/dev/integrity en entr
 sin cambio de versión; no es un upgrade de esas versiones.
 
 
-## Frontend con Vue compat
+## Frontend con Vue 3 nativo
 
 El contrato de salida se conserva en `build/frontend`, servido por el mismo backend.
-La instalación limpia usa el `.npmrc` versionado (`legacy-peer-deps=true`): los
-peers de BootstrapVueNext requieren Bootstrap 5 y PortalVue 2, dependencia de
-BootstrapVue 2, requiere Vue 2. El frontend todavía usa Bootstrap 4 y Vue 3 con
-`@vue/compat`. No se usa `--force`.
-
-Vue, compat, Router, Vuex, i18n, Vite y plugin-vue quedan fijados a sus versiones
-objetivo. `@vitejs/plugin-legacy` se actualiza a 7.2.1 porque 3.0.1 exige Vite 4.
-Se mantienen sus targets/configuración; no se añade soporte de navegador nuevo.
-Al resolver el lockfile se fijaron temporalmente las otras dependencias directas
-a las versiones anteriores y se restauraron después sus rangos originales. Los
-cambios transitivos corresponden al compilador/runtime, Router (que incorpora su
-tooling), Vite/Rollup/esbuild y plugin-legacy/Babel/core-js. No se instaló Pinia.
+`npm ci` usa la resolución estricta de peers del `.npmrc` versionado. Vue 3.5.45
+usa su runtime y compilador nativos. Bootstrap 5.3.9 y BootstrapVueNext 1.2.2
+aportan los estilos y componentes del frontend. Las versiones de Router, Vuex,
+i18n, Vite y sus plugins se conservan.

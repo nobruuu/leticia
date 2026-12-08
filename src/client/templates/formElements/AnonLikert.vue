@@ -9,19 +9,19 @@
       </BvnRow>
       <BvnRow>
         <BvnCol>
-          <table class="table table-borderless table-condensed table-nonfluid">
+          <table class="table table-borderless table-nonfluid">
             <tbody>
               <tr>
-                <td class="table-nopadding text-right">{{ props.minLabel }}</td>
+                <td class="table-nopadding text-end">{{ props.minLabel }}</td>
                 <td class="table-nopadding text-center scale-choice" v-for="op in scale" :key="op.value">
-                  <b-form-radio
+                  <BvnFormRadio
                     v-model="props.answer"
                     :value="op.value"
                     :required="props.required"
                     :name="props.questionId">
-                  </b-form-radio>
+                  </BvnFormRadio>
                 </td>
-                <td class="table-nopadding text-left">{{ props.maxLabel }}</td>
+                <td class="table-nopadding text-start">{{ props.maxLabel }}</td>
               </tr>
             </tbody>
           </table>
@@ -33,13 +33,14 @@
 </template>
 
 <script>
+import { BFormRadio as BvnFormRadio } from 'bootstrap-vue-next/components/BFormRadio';
 import {
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
 export default {
   name: 'anonlikert',
-  components: { BvnRow, BvnCol },
+  components: { BvnRow, BvnCol, BvnFormRadio },
 
   props: [
     'props'
@@ -92,14 +93,6 @@ export default {
 
 .text-center {
   text-align: center;
-}
-
-.text-left {
-  text-align: left;
-}
-
-.text-right {
-  text-align: right;
 }
 
 .zero-margin {
