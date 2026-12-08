@@ -1,8 +1,10 @@
-# Regresión mínima — 2.1b, Bloque A
+# Pruebas de regresión
 
-Scripts compatibles con Node 16; no requieren nuevos paquetes. No arrancan servicios,
-no construyen artefactos y no ejecutan loaders. Ejecutar desde `src/`, con el baseline
-ya disponible. `npm test` falla si el servicio/corpus no está disponible: no lo omite.
+Ejecutar desde `src/` con Node 24.22.3, las dependencias instaladas mediante
+`npm ci` y un entorno de prueba ya disponible. Los scripts no arrancan servicios,
+no construyen artefactos y no ejecutan loaders. `npm test` requiere la
+aplicación y el corpus de regresión. Las pruebas de navegador requieren una
+instalación externa de Chromium y Playwright.
 
 ## Smoke de sólo lectura
 
@@ -124,10 +126,10 @@ configuración. No detecta todas las transformaciones posibles ni recursos remot
 - POST/DELETE de configuración (flows/tasks/forms/questions) y DELETE documents:
   modifican o eliminan contenido. Tampoco ejecutar scripts de limpieza/loaders.
 
-## E2E manual por checkpoint
+## E2E manual de una revisión
 
 Usar otro email reconocible, por ejemplo `regression-e2e@leticia.invalid`,
-identificar su username y anotar fecha, checkpoint, URL, navegador y resultado.
+identificar su username y anotar fecha, revisión, URL, navegador y resultado.
 El E2E **sí** deja actividad experimental y solicita shuffle una vez al asignar;
 no mezclarlo con el smoke ni tratar de reiniciar el contador global.
 
@@ -175,7 +177,7 @@ Pruebas dirigidas con otra cuenta E2E si corresponde:
 - No hay sessionId global ni flag explícito de estudio completado; UserData es el
   último snapshot. La guía manual no promete reconstrucción completa de telemetría.
 
-## Verificación de este bloque (2026-11-16)
+## Verificación inicial (2026-11-16)
 
 - Sintaxis de los cuatro `.mjs`: comprobada con Node 16.20.2 del baseline, sin instalar
   dependencias ni cambiar el runtime del proyecto.

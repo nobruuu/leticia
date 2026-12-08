@@ -21,9 +21,9 @@ Now you can test the platform on `localhost:3000` in a web browser. You can acce
 
 ## Required dependencies
 
-LETICIA is designed to run on GNU/Linux distributions and it was tested on Ubuntu Server 20.04 LTS. The required software dependencies are listed as follows:
+LETICIA is designed to run on GNU/Linux distributions. Previous versions were tested on Ubuntu Server 20.04 LTS. The required software dependencies are listed as follows:
 
-- Node.js (tested on LTS v16.x)
+- Node.js `>=24.22.3 <25` (tested with Node.js 24.22.3 and npm 11.19.1 in Docker)
 - MongoDB (tested on version 5.0)
 - Solr (tested on version 8.11.1)
 - Java JDK (tested on OpenJDK 11)
@@ -35,7 +35,7 @@ LETICIA is designed to run on GNU/Linux distributions and it was tested on Ubunt
 1. Install the required dependencies (instructions are available below)
 2. Download or clone this repository
 3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and edit the file to customize Environment Variables (if needed)
-4. On `src/` directory, run `npm install` to install Node.js dependencies
+4. On `src/` directory, run `npm ci` to install Node.js dependencies
 5. On `src/` directory, run `npm run dev` to start LETICIA in watch mode for development
 
 ### Production
@@ -53,6 +53,8 @@ This setup is recommended for quick-and-easy deploys on high-performance servers
 5. On `src/` directory, run `./leticia-up.sh` to deploy LETICIA on background
 6. On `src/` directory, run `./leticia-down.sh` to stop running LETICIA
 
+For reproducible builds and deployments, see the [reproducible workspace instructions](src/scripts/README.md).
+
 #### PM2 deploy
 
 This setup uses less resources than the Docker option, but involves more steps and manual install of dependencies.
@@ -60,7 +62,7 @@ This setup uses less resources than the Docker option, but involves more steps a
 1. Install Node.js, MongoDB, and Solr (instructions are available below)
 2. Install PM2 globally for Node.js: `npm install -g pm2`
 3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and edit the file to customize Environment Variables (if needed)
-4. On `src/` directory, run `npm install` and then run `npm run clean && npm run build`
+4. On `src/` directory, run `npm ci` and then run `npm run build`
 5. On `src/` directory, run LETICIA with PM2: `pm2 start ecosystem.config.js`, other actions that can be performed with PM2 to control the plaform on production are available on the [PM2 documentation](https://pm2.keymetrics.io/docs/usage/application-declaration/)
 
 ### Installing required dependencies
@@ -69,11 +71,11 @@ The following instructions are designed for Ubuntu 20.04 LTS. Adapt them if you 
 
 #### Node.js
 
-Run these commands to install latest Node.js LTS:
+Install Node.js 24.22.3 for your platform. See the [official Node.js downloads](https://nodejs.org/en/download/archive/v24.22.3). Run these commands to check the installed versions:
 
 ```
-$ curl -sL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
-$ sudo apt-get install -y nodejs
+$ node --version
+$ npm --version
 ```
 
 #### MongoDB
@@ -139,13 +141,15 @@ This is required only for Docker production deploy.
 
 ### Environment variables
 
-To run LETICIA, a file with environment variables called `.env` is required on project's `src/` directory. You can copy and rename the `.env.example` file to get the default settings, or you can customize this file to customize the deploy. The following environment variables are available on LETICIA:
+On project's `src/` directory, you can copy and rename the `.env.example` file to `.env` and edit it to customize the deploy. The tables list the defaults used by the code. The example file selects `flow1` and enables Pilot Mode and email login.
+
+Backend variables are read at runtime. Vite includes public `VITE_*` variables in the frontend at build time. Keep private credentials in the backend environment.
 
 | Env Variable           | Default Value | Description                                       |
 |------------------------|---------------|---------------------------------------------------|
 | LETICIA_HOST           | localhost     | IP address or DNS domain where LETICIA is running |
 | LETICIA_PROTOCOL       | http          | Protocol used by LETICIA (http or https)          |
-| LETICIA_PORT           | 3000          | Local port to deploy LETICIA's WebApp             |
+| LETICIA_PORT           | 3000          | Port for LETICIA's public backend URL             |
 | MONGODB_HOST           | localhost     | URL for MongoDB                                   |
 | MONGODB_PORT           | 27017         | Port for MongoDB                                  |
 | MONGODB_DATA_DB        | leticia-data  | Database name for experimental data               |
@@ -153,18 +157,32 @@ To run LETICIA, a file with environment variables called `.env` is required on p
 | SOLR_HOST              | localhost     | URL for Solr (inverted index)                     |
 | SOLR_PORT              | 8983          | Port for Solr                                     |
 | SOLR_CORE              | leticia       | Core/collection for Solr                          |
-| ENABLE_GOOGLE_LOGIN    | true          | Toggles Google SSO Login                          |
-| GOOGLE_CLIENT_ID       | insert-id     | Google SSO Login client id                        |
-| GOOGLE_CLIENT_SECRET   | insert-secret | Google SSO Login client secret                    |
-| ENABLE_FACEBOOK_LOGIN  | true          | Toggles Facebook SSO Login                        |
-| FACEBOOK_CLIENT_ID     | insert-id     | Facebook SSO Login client id                      |
-| FACEBOOK_CLIENT_SECRET | insert-secret | Facebook SSO Login client secret                  |
-| ENABLE_EMAIL_LOGIN     | true          | Toggles Email Login                               |
-| JWT_KEY                | secret        | String for JWT token generation                   |
-| LETICIA_PILOT_MODE     | false         | Toggles LETICIA's Pilot Mode (deprecated)         |
+| GOOGLE_CLIENT_ID       | empty         | Google SSO Login client id                        |
+| GOOGLE_CLIENT_SECRET   | empty         | Google SSO Login client secret                    |
+| FACEBOOK_CLIENT_ID     | empty         | Facebook SSO Login client id                      |
+| FACEBOOK_CLIENT_SECRET | empty         | Facebook SSO Login client secret                  |
+| JWT_KEY                | none          | String for JWT token generation                   |
+| LETICIA_PILOT_MODE     | false         | Toggles LETICIA's Pilot Mode                      |
 | CURRENT_SESSION_FLOW   | short         | Activity flow to run with new participants        |
 | ENABLE_FRONTEND        | true          | Toggles deploy of LETICIA's Frontend              |
 | ENABLE_API_DOCS        | true          | Toggles deploy of LETICIA's OpenAPI Documentation |
+
+The following variables configure the frontend:
+
+| Env Variable               | Default Value | Description                                   |
+| -------------------------- | ------------- | --------------------------------------------- |
+| VITE_LETICIA_HOST          | localhost     | IP address or DNS domain used by the frontend |
+| VITE_LETICIA_PORT          | 3000          | Public port used by the frontend              |
+| VITE_ENABLE_GOOGLE_LOGIN   | false         | Toggles Google SSO Login                      |
+| VITE_ENABLE_FACEBOOK_LOGIN | false         | Toggles Facebook SSO Login                    |
+| VITE_ENABLE_EMAIL_LOGIN    | false         | Toggles Email Login                           |
+| VITE_LETICIA_LOCALE        | en            | Frontend language                             |
+| VITE_LETICIA_PILOT_MODE    | false         | Toggles LETICIA's Pilot Mode in the frontend  |
+| VITE_CURRENT_SESSION_FLOW  | none          | Fallback when no valid session flow is loaded |
+
+### Regression checks
+
+From `src/`, run `npm test` and `npm run test:flow`. See the [regression test instructions](src/tests/regression/README.md).
 
 ### Example databases
 

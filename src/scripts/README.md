@@ -1,8 +1,8 @@
 # Workspace reproducible con Node 24
 
-Este procedimiento utiliza el checkout seleccionado y el volumen existente
-`leticia-5c-work:/work`. Usa Node 24.22.3 y npm 11.19.1 (incluido en sus imágenes),
-sin cambiar Mongo, Solr ni versiones de dependencias del lockfile. No ejecuta loaders.
+Este procedimiento usa el checkout seleccionado y el volumen Docker existente
+montado en `/work`. Usa Node 24.22.3 y npm 11.19.1, incluido en sus imágenes.
+Conserva Mongo, Solr y las versiones del lockfile. Los loaders se ejecutan por separado.
 
 Requisitos: Bash, Git, Python 3 estándar y Docker CLI en el host. Deben existir
 `leticia-webapp`, su volumen y las imágenes locales `node:24.22.3-bookworm` y
@@ -17,7 +17,7 @@ Desde la raíz del repositorio:
 
 ```bash
 bash src/scripts/workspace.sh build \
-  --build-env "$HOME/projects/leticia-setup/leticia-build.env"
+  --build-env /ruta/a/leticia-build.env
 ```
 
 Si se pretende construir los cambios locales sin commit, añadir `--allow-dirty`.
@@ -72,8 +72,10 @@ Rutas recuperables, que no se borran automáticamente:
 
 Si la publicación falla, se intenta restaurar el workspace anterior. Un fallo de
 restauración mantiene la webapp detenida y muestra la ruta recuperable; no continuar
-con una activación parcial. Las copias comparten volumen: protegen la reconstrucción,
-pero no sustituyen un backup externo ante pérdida del volumen/Docker Desktop.
+con una activación parcial. Cada identificador se activa una vez. `start` sin
+identificador arranca el workspace activo y conserva sus metadatos. Las copias
+permiten recuperar el workspace dentro del mismo volumen. Un backup externo
+protege contra la pérdida del volumen o de Docker Desktop.
 
 Antes de iniciar, se verifica también con la imagen runtime objetivo. Si su ID
 difiere del contenedor existente, `runtime-container.py` conserva ese contenedor
@@ -94,14 +96,14 @@ No reconstruir por fuera de este procedimiento si se quiere conservar la evidenc
 
 `--build-env` admite exclusivamente las variables públicas VITE_* ya utilizadas por
 LETICIA, en formato `NOMBRE=valor` sin comillas. Copia y registra esos valores;
-requiere modo production y flow explícitos. No hereda secretos runtime al builder,
-no crea `.env` y no usa `.env.example` como configuración efectiva.
+requiere `VITE_NODE_ENV=production` y un `VITE_CURRENT_SESSION_FLOW` explícito.
+El builder recibe únicamente los valores públicos seleccionados.
 
 El backend conserva las variables configuradas en `leticia-webapp` (procedentes del
-setup runtime existente, por ejemplo `leticia-runtime.env`). No se modifica ese
-archivo; al sustituir la imagen se conservan sus variables. CURRENT_SESSION_FLOW sigue siendo runtime;
-VITE_CURRENT_SESSION_FLOW sigue incorporándose al bundle. Este bloque no cambia
-su selección ni sus valores, y no unifica ambos mecanismos.
+setup runtime existente, por ejemplo `leticia-runtime.env`). Se conservan esas
+variables si se sustituye la imagen. `CURRENT_SESSION_FLOW` es configuración de
+runtime. `VITE_CURRENT_SESSION_FLOW` se incorpora al bundle como fallback. El
+frontend conserva el flow de sesión válido recibido de autenticación o persistencia.
 
 ### Configuración privada futura
 
@@ -139,9 +141,15 @@ docker exec -w /work \
   leticia-webapp npm run test:persistence
 ```
 
-Las cuentas reservadas del Bloque A se reutilizan sólo por lectura en esta validación.
+La validación de persistencia usa cuentas de regresión reservadas y sólo lectura.
 El build ID identifica una ejecución trazable, no promete identidad binaria de todo
 el directorio entre fechas distintas ni captura versiones de datos Mongo/Solr.
+
+El hash de fuentes incluye los README y pruebas que estén dentro de `src/`.
+Para reutilizar un candidato tras un cambio documental, compara los hashes por
+archivo de `BUILD_INFO.json` con el checkout, comprueba el lockfile y registra
+las diferencias documentales. `start BUILD_ID` verifica el candidato de forma
+independiente del HEAD. Sus metadatos conservan la revisión original de build.
 
 Si el shim `docker` de WSL no funciona, seleccionar el CLI existente, por ejemplo:
 
