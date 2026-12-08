@@ -27,7 +27,9 @@ export async function runUserFlow(browser, base, flow, tasks) {
     assert.equal(request.method(), 'POST');
     const body = request.postDataJSON(); writes.push({ path, body });
     if (path === '/v1/auth/login') {
+      assert.equal(request.url(), new URL('/v1/auth/login', base).href);
       assert.equal(body.email, user.email);
+      assert.equal(body.password, 'fixture-password');
       await context.addCookies(Object.entries({ jwt: user, userdata: {}, sessionflow: flow }).map(([name, value]) => ({
         name, value: encodeURIComponent(JSON.stringify(value)), url: base
       })));
@@ -73,27 +75,16 @@ export async function runUserFlow(browser, base, flow, tasks) {
     await expectPath('/login');
     const email = page.locator('input#login-email');
     await email.fill('invalid-email'); await page.locator('#input-password').fill('fixture-password');
+    assert.equal(await email.evaluate(el => el.validity.typeMismatch), true);
     await page.getByRole('button', { name: 'Login', exact: true }).click();
     assert.equal(postCount('/v1/auth/login'), 0, 'Invalid native login form submitted');
-    // The baseline's template VeeValidate directives are commented out. Attach a
-    // test-only rule to the real Login field/validator; do not change app policy.
-    const invalid = await page.evaluate(async () => {
-      const login = window.flowTestRuntime.component('Login');
-      login.$validator.attach({ name: 'regression-email', rules: 'required|email', getter: () => login.form.email });
-      return { valid: await login.$validator.validate('regression-email', login.form.email), errors: login.$validator.errors.has('regression-email') };
-    });
-    assert.deepEqual(invalid, { valid: false, errors: true });
     await email.fill(user.email);
-    assert.equal(await page.evaluate(async () => {
-      const login = window.flowTestRuntime.component('Login');
-      const valid = await login.$validator.validate('regression-email', login.form.email);
-      login.$validator.detach('regression-email'); return valid;
-    }), true);
+    assert.equal(await page.locator('form[name="login-form"]').evaluate(el => el.checkValidity()), true);
     await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expectPath('/user-hub'); assert.equal(postCount('/v1/auth/login'), 1);
     assert.equal((await state()).auth.user.username, user.username);
     assert.match(await page.locator('.progress').innerText(), /0%\s*completed/);
-    console.log('OK User flow: auth guard, login/native validity, VeeValidate invalid/valid rules, translated progress');
+    console.log('OK User flow: auth guard, native login validation, one API submission, translated progress');
     await page.locator('#leticia-content .btn-success').click(); await expectPath('/consent');
     await page.locator('button[type=submit]').click(); assert.equal(postCount('/v1/consent'), 0);
     await page.locator('[name="consent-name"]').fill('Regression Fixture');
@@ -123,10 +114,6 @@ export async function runUserFlow(browser, base, flow, tasks) {
     await page.reload(); await expectPath('/ready');
     await navigate('/user-hub'); await page.locator('#leticia-content .btn-success').click(); await expectPath('/ready');
     current = await state(); assert.deepEqual(current.tasks.map(t => t.searchTaskId), order); assert.equal(shuffles, 1);
-    assert.equal(await page.evaluate(() => {
-      const root = window.flowTestRuntime.root();
-      return root.axios === root.$http && root.axios === window.flowTestRuntime.globals().axios && root.axios.defaults.baseURL.endsWith('/v1/');
-    }), true);
     const intervals = await page.evaluate(() => window.flowUserIntervals());
     assert.equal(intervals.filter(ms => ms === 1000).length, 1);
     for (let taskIndex = 0; taskIndex < 2; taskIndex++) {

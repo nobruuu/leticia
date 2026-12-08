@@ -242,13 +242,13 @@ try {
   assert.equal((await state()).lastVisitedDoc.docId_s === 'regression-mismatch', false);
   await page.reload(); await settled(); assert.equal(await page.locator('#page-iframe').count(), 0);
   console.log('OK Browser: mismatch/reload fails visibly without displaying another document');
-  // Exercise both actual Search templates in isolated Vue 3 apps. A native
-  // anchor encodes Router 3's prior click contract as the reference. The current
-  // variant uses the real component/template; its router spy records SPA calls
-  // without leaving the test mount. Main-route/back coverage above uses Router 5.
+  // Temporary routes mount both real Search templates in the existing app.
+  // Isolate the extended leaf from its challenge coordinator and intercept only
+  // its outgoing navigation. The browser back checks above use the real routes.
   const clickPolicies = await page.evaluate(async () => {
-    const runtime = window.flowTestRuntime, main = runtime.app(), root = runtime.root();
-    const Vue = runtime.vue();
+    const runtime = window.flowTestRuntime, root = runtime.root();
+    const router = runtime.globals().$router, push = router.push.bind(router);
+    const returnRoute = router.currentRoute.value.fullPath;
     const cases = [
       { name: 'normal', type: 'click', button: 0 },
       { name: 'Ctrl', type: 'click', button: 0, ctrlKey: true },
@@ -257,72 +257,97 @@ try {
       { name: 'middle', type: 'auxclick', button: 1 }
     ];
     const results = [], searchChecks = [];
+    const doc = root.$store.state.lastVisitedDoc;
+    const href = router.resolve({ name: 'page', query: { id: doc.docId_s } }).href;
+    const reference = document.createElement('a');
+    reference.href = href;
     for (const path of ['/search', '/extended-challenge/search']) {
-      const config = runtime.globals().$router.getRoutes().find(r => r.path === path);
-      const options = config.components.default.options || config.components.default;
-      for (const variant of ['previous', 'current']) for (const click of cases) {
-        const route = Vue.reactive({ path: '/source', query: {}, fullPath: '/source' });
-        const router = {
-          currentRoute: { value: route }, resolve: location => runtime.globals().$router.resolve(location),
-          push: async location => { Object.assign(route, runtime.globals().$router.resolve(location)); }
-        };
-        let logs = 0, prevented;
-        const doc = root.$store.state.lastVisitedDoc;
-        const container = document.createElement('div');
-        for (const type of ['click', 'auxclick']) container.addEventListener(type, event => {
-          prevented = event.defaultPrevented; event.preventDefault();
-        });
-        document.body.appendChild(container);
-        let leaf, vm;
-        if (variant === 'previous') {
-          leaf = document.createElement('a'); leaf.href = router.resolve({ name: 'page', query: { id: doc.docId_s } }).href;
-          leaf.textContent = 'reference link'; container.appendChild(leaf);
-          leaf.addEventListener('click', event => {
-            logs++;
-            if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented || event.button !== 0) return;
-            event.preventDefault(); router.push({ name: 'page', query: { id: doc.docId_s } });
-          });
-          leaf.addEventListener('auxclick', event => { event.preventDefault(); event.stopPropagation(); prevented = true; });
-        } else {
-          leaf = Vue.createApp(options);
-          for (const name of ['BContainer', 'BRow', 'BCol', 'BImg', 'BInputGroup', 'BFormInput', 'BButton', 'BLink', 'BPagination', 'font-awesome-icon']) {
-            leaf.component(name, main.component(name));
-          }
-          Object.assign(leaf.config.globalProperties, {
-            $store: root.$store, $router: router, $route: route,
-            $t: root.$t.bind(root), $i18n: root.$i18n
-          });
-          vm = leaf.mount(container);
-          const actions = [];
-          vm.sender.sendGenericAction = async action => { logs++; actions.push(action); return { data: {} }; };
-          if (click.name === 'normal') {
-            // Real search on each retained template. The corpus has five hits,
-            // so expose page two with a test-only total to exercise pagination.
-            const waitForSearch = async () => {
-              const until = Date.now() + 5000;
-              while (vm.serpStatus === 'loading' && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 20));
-              if (vm.serpStatus === 'loading') throw new Error(`Search did not settle: ${path}`);
-              await Vue.nextTick();
-            };
-            vm.query = 'javascript'; vm.searchQuery(); await waitForSearch();
-            const found = { total: vm.numResults, rendered: container.querySelectorAll('.result-title').length };
-            vm.numResults = 25; await Vue.nextTick();
-            const second = container.querySelector('button[aria-label="Go to page 2"]');
-            if (!second) throw new Error(`Missing pagination control: ${path}`);
-            second.click(); await Vue.nextTick(); await waitForSearch();
-            searchChecks.push({ path, ...found, page: Number(route.query.p), paginationActions: actions.filter(a => a.type === 'Pagination').length });
-            vm.query = ''; Object.assign(route, { path: '/source', query: {}, fullPath: '/source' });
-            await Vue.nextTick(); logs = 0;
-          }
-          vm.searchResults = [doc]; vm.serpStatus = 'results'; vm.displayFullSearch = false;
+      const fixturePath = '/__flow-regression/search';
+      const config = router.getRoutes().find(record => record.path === path);
+      const removeRoute = router.addRoute({ path: fixturePath, component: config.components.default });
+      let requestedPage;
+      router.push = async location => {
+        const resolved = router.resolve(location);
+        if (resolved.path === '/page') {
+          requestedPage = resolved.href;
+          return;
         }
-        await Vue.nextTick();
-        const link = variant === 'previous' ? leaf : container.querySelector('.result-title');
-        const event = new MouseEvent(click.type, { ...click, bubbles: true, cancelable: true });
-        link.dispatchEvent(event); await Vue.nextTick();
-        results.push({ path, variant, click: click.name, spa: route.path === '/page', prevented: prevented ?? event.defaultPrevented, logs });
-        if (variant === 'current') leaf.unmount();
-        container.remove();
+        if (resolved.path === path) return push({ path: fixturePath, query: resolved.query });
+        return push(location);
+      };
+      try {
+        await push(fixturePath);
+        await root.$nextTick();
+        const search = runtime.component('search');
+        const actions = [];
+        search.sender.sendGenericAction = async action => { actions.push(action); return { data: {} }; };
+
+        // Real search on each retained template. The corpus has five hits,
+        // so expose page two with a test-only total to exercise pagination.
+        const waitForSearch = async () => {
+          const until = Date.now() + 5000;
+          while (search.serpStatus === 'loading' && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 20));
+          if (search.serpStatus === 'loading') throw new Error(`Search did not settle: ${path}`);
+          await root.$nextTick();
+        };
+        search.query = 'javascript'; search.searchQuery(); await waitForSearch();
+        const found = { total: search.numResults, rendered: search.$el.querySelectorAll('.result-title').length };
+        search.numResults = 25; await root.$nextTick();
+        const second = search.$el.querySelector('button[aria-label="Go to page 2"]');
+        if (!second) throw new Error(`Missing pagination control: ${path}`);
+        second.click();
+        const until = Date.now() + 5000;
+        while (Number(router.currentRoute.value.query.p) !== 2 && Date.now() < until) {
+          await new Promise(resolve => setTimeout(resolve, 20));
+        }
+        await waitForSearch();
+        searchChecks.push({ path, ...found, page: Number(router.currentRoute.value.query.p), paginationActions: actions.filter(a => a.type === 'Pagination').length });
+
+        // Start the click checks with a fresh leaf. The five-hit response on
+        // synthetic page two can schedule a legacy out-of-range correction.
+        await push(returnRoute);
+        await push(fixturePath);
+        await root.$nextTick();
+        const vm = runtime.component('search'), container = vm.$el;
+        vm.sender.sendGenericAction = async action => { actions.push(action); return { data: {} }; };
+        vm.searchResults = [doc]; vm.serpStatus = 'results'; vm.displayFullSearch = false;
+        await root.$nextTick();
+        const link = container.querySelector('.result-title');
+        let referenceLogs, referencePage;
+        reference.onclick = event => {
+          referenceLogs++;
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented || event.button !== 0) return;
+          event.preventDefault();
+          referencePage = href;
+        };
+        reference.onauxclick = event => event.preventDefault();
+        for (const click of cases) {
+          referenceLogs = 0; referencePage = null;
+          const priorEvent = new MouseEvent(click.type, { ...click, bubbles: true, cancelable: true });
+          let referencePrevented;
+          reference.addEventListener(click.type, event => {
+            referencePrevented = event.defaultPrevented;
+            event.preventDefault();
+          }, { once: true });
+          reference.dispatchEvent(priorEvent);
+          results.push({ path, variant: 'previous', click: click.name, spa: referencePage === href, prevented: referencePrevented, logs: referenceLogs });
+
+          actions.length = 0; requestedPage = null;
+          const event = new MouseEvent(click.type, { ...click, bubbles: true, cancelable: true });
+          // Let the component handle the click, then prevent native navigation
+          // for modified clicks without changing the observed cancellation.
+          let prevented;
+          const suppressNativeNavigation = event => { prevented = event.defaultPrevented; event.preventDefault(); };
+          container.addEventListener(click.type, suppressNativeNavigation, { once: true });
+          link.dispatchEvent(event);
+          container.removeEventListener(click.type, suppressNativeNavigation);
+          await root.$nextTick();
+          results.push({ path, variant: 'current', click: click.name, spa: requestedPage === href, prevented: prevented ?? event.defaultPrevented, logs: actions.length });
+        }
+      } finally {
+        router.push = push;
+        await push(returnRoute);
+        removeRoute();
       }
     }
     return { results, searchChecks };

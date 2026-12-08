@@ -56,7 +56,9 @@
           </div>
           <BvnRow>
             <BvnCol cols="6" offset="3" class="text-center">
-              <progress-bar :val="completedPerc" max="100" bar-transition="all 0.1s linear"></progress-bar>
+              <BvnProgress :max="100" height="3px" class="rounded-0" style="background-color: #eee">
+                <BvnProgressBar :value="completedPerc" style="background-color: #2196f3; transition: all 0.1s linear" />
+              </BvnProgress>
             </BvnCol>
           </BvnRow>
           <br>
@@ -83,13 +85,13 @@
 import { BForm as BvnForm } from 'bootstrap-vue-next/components/BForm';
 import { BButton as BvnButton } from 'bootstrap-vue-next/components/BButton';
 import { BCard as BvnCard } from 'bootstrap-vue-next/components/BCard';
+import { BProgress as BvnProgress, BProgressBar as BvnProgressBar } from 'bootstrap-vue-next/components/BProgress';
 import {
   BContainer as BvnContainer,
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
-import ProgressBar from 'vue-simple-progress';
 
 import * as Constants from '../../services/Constants';
 import { getVueArray, deepCopy } from '../../services/Utils';
@@ -108,7 +110,8 @@ export default {
     BvnContainer,
     BvnRow,
     BvnCol,
-    ProgressBar
+    BvnProgress,
+    BvnProgressBar
   },
 
   data() {

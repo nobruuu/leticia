@@ -28,7 +28,6 @@ async function snapshot() {
   return page.evaluate(() => {
     const app = document.getElementById('app').__vue_app__;
     const root = app._container._vnode.component.proxy;
-    const expectedAxios = app.config.globalProperties.axios;
     return {
       vue: app.version, mounted: root.$el.isConnected,
       path: root.$router.currentRoute.value.path,
@@ -37,13 +36,6 @@ async function snapshot() {
       accepted: root.$store.state.hasAcceptedConsent,
       title: root.$t('home.title'),
       cookies: typeof root.$cookies.get,
-      validator: typeof root.$validator.validate,
-      axios: {
-        getters: ['axios', '$http'].map(key => typeof Object.getOwnPropertyDescriptor(app.config.globalProperties, key)?.get),
-        rootMatches: root.axios === expectedAxios && root.$http === expectedAxios,
-        callable: typeof expectedAxios === 'function' && typeof expectedAxios.get === 'function',
-        baseURL: expectedAxios?.defaults?.baseURL
-      },
       components: Object.keys(app._context.components)
     };
   });
@@ -63,16 +55,24 @@ try {
   assert(current.title && current.title !== 'home.title');
   assert((await page.locator('#leticia-app').innerText()).includes(current.title));
   assert.equal(await page.locator('nav.navbar').count(), 1);
-  assert.equal(current.cookies, 'function'); assert.equal(current.validator, 'function');
-  assert.deepEqual(current.axios, {
-    getters: ['function', 'function'], rootMatches: true, callable: true,
-    baseURL: new URL('/v1/', base).href
-  });
+  assert.equal(current.cookies, 'function');
   assert(current.components.includes('font-awesome-icon') && current.components.includes('v-select'));
   console.log('OK Vue 3 root, BootstrapVue navbar, Vuex restore, i18n and retained plugins');
   await navigate('/oauth'); assert.equal((await snapshot()).path, '/oauth');
   await navigate('/login'); await page.waitForSelector('#input-password');
   assert.equal((await snapshot()).path, '/login');
+  const form = page.locator('form[name="login-form"]');
+  const email = form.locator('input#login-email');
+  const password = form.locator('#input-password');
+  assert.equal(await email.evaluate(el => el.validity.valueMissing), true);
+  assert.equal(await password.evaluate(el => el.validity.valueMissing), true);
+  await email.fill('invalid-email');
+  await password.fill('fixture-password');
+  assert.equal(await email.evaluate(el => el.validity.typeMismatch), true);
+  await form.getByRole('button', { name: 'Login', exact: true }).click();
+  assert.equal((await snapshot()).path, '/login');
+  await email.fill('fixture@example.invalid');
+  assert.equal(await form.evaluate(el => el.checkValidity()), true);
   console.log('OK Router navigates /, /oauth and /login; login inputs mounted');
   await navigate('/bootstrap-regression-missing');
   assert.equal((await snapshot()).name, 'not-found');

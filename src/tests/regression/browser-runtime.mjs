@@ -6,7 +6,7 @@ export async function installRuntimeHelpers(context) {
     if (window !== window.top) return;
     const app = () => document.getElementById('app')?.__vue_app__;
     // Public app.config.globalProperties provides router/store. Component-owned
-    // timer/validator state has no public lookup API: keep VNode traversal here.
+    // timer state has no public lookup API: keep VNode traversal here.
     const rootInstance = () => app()?._container?._vnode?.component;
     function find(vnode, name) {
       if (!vnode) return null;
@@ -26,10 +26,7 @@ export async function installRuntimeHelpers(context) {
       app,
       globals: () => app().config.globalProperties,
       root: () => rootInstance().proxy,
-      component: name => find(app()._container._vnode, name),
-      // The compat constructor exposes Vue 3 factories. Needed solely to mount
-      // real Search leaf components in isolation for modifier-click assertions.
-      vue: () => rootInstance().proxy.$options._base
+      component: name => find(app()._container._vnode, name)
     };
   });
 }

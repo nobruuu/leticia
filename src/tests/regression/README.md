@@ -239,10 +239,9 @@ Comprueba las seis respuestas y score interceptados, estructura/URLs de Actions,
 bookmarks, snapshots finales y un máximo de un timer/buffer activo, con cleanup al
 terminar. Recarga un documento, restaura bookmarks/timer y reanuda sin reasignación.
 
-Los campos con `v-validate` y los submit con `$validator` del baseline están
-comentados. La validación nativa inválida bloquea el login; una regla temporal
-required/email sobre el campo y `$validator` reales comprueba el plugin legacy con
-valores inválidos/válidos. No se activa una nueva política de validación en la app.
+La prueba verifica la validación HTML de los campos reales de Login. Un correo
+inválido debe bloquear el envío. Con datos válidos comprueba una única solicitud
+interceptada, su URL y su payload en el endpoint de autenticación.
 Las excepciones de JavaScript y errores de consola inesperados hacen fallar la
 prueba. El fallo HTTP de snapshot provocado se verifica por separado. Los warnings
 y errores de recursos se informan sin silenciarlos; los assets MDN locales no se
@@ -274,11 +273,8 @@ explícito para conservar BootstrapVue 2/Bootstrap 4 y los componentes Options A
 `client/modules/compat.js` centraliza el runtime sin silenciar advertencias.
 
 El bootstrap registra Router, Vuex, i18n, BootstrapVue, cookies y componentes
-mediante `createApp`. `legacyPlugins.js` adapta únicamente los instaladores de
-VeeValidate 2 (constructor interno y receptor de hooks con `_base`/VNode legacy)
-y vue-axios 2 (getters de prototipo). El adaptador no monta
-el root ni reemplaza reglas de validación. i18n usa `legacy: true` para conservar
-`$t`/`$i18n`, y los textos de traducción permanecen iguales.
+mediante `createApp`. Los servicios importan Axios directamente y los formularios
+usan la validación HTML. i18n usa `legacy: true` para conservar `$t`/`$i18n`.
 
 `test:flow` monta los scripts reales con un renderer sin DOM. Invoca sus hooks
 `mounted` de forma explícita para controlar promesas y utiliza `app.unmount()`

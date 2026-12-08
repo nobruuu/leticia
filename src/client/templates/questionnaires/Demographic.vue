@@ -389,7 +389,6 @@ import {
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
 import Axios from 'axios';
-import { ModelSelect } from 'vue-search-select';
 
 import * as Constants from '../../services/Constants';
 import { getVueObject } from '../../services/Utils';

@@ -196,9 +196,9 @@ sin cambio de versión; no es un upgrade de esas versiones.
 
 El contrato de salida se conserva en `build/frontend`, servido por el mismo backend.
 La instalación limpia usa el `.npmrc` versionado (`legacy-peer-deps=true`): los
-plugins Vue 2 retenidos, como vue-select y Font Awesome, declaran rangos anteriores
-a Vue 3 aunque sus imports se ejecutan mediante el alias `@vue/compat`. Esto no
-certifica compatibilidad funcional completa de dichos plugins. No se usa `--force`.
+peers de BootstrapVueNext requieren Bootstrap 5 y PortalVue 2, dependencia de
+BootstrapVue 2, requiere Vue 2. El frontend todavía usa Bootstrap 4 y Vue 3 con
+`@vue/compat`. No se usa `--force`.
 
 Vue, compat, Router, Vuex, i18n, Vite y plugin-vue quedan fijados a sus versiones
 objetivo. `@vitejs/plugin-legacy` se actualiza a 7.2.1 porque 3.0.1 exige Vite 4.
