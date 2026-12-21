@@ -1,6 +1,5 @@
 import path from 'path';
 import express from 'express';
-import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import history from 'connect-history-api-fallback';
 import passport from 'passport';
@@ -21,8 +20,8 @@ const port = 3000;
 const openapiPort = 3001;
 const openapiSpec = swaggerJSDoc(openapiOptions);
 
-app1.use(bodyParser.json({ limit: '10mb' }));
-app1.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
+app1.use(express.json({ limit: '10mb' }));
+app1.use(express.urlencoded({ limit: '10mb', extended: true }));
 app1.use(cookieParser());
 app1.use(passport.initialize());
 

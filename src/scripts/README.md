@@ -166,9 +166,17 @@ La copia histórica hacia `/work`
 no tenía un procedimiento versionado verificable. El flujo anterior se conserva
 como referencia, no como evidencia de este nuevo procedimiento.
 
+## Procesamiento de cuerpos HTTP
+
+La aplicación usa `express.json` y `express.urlencoded` con el límite de
+10 MiB y `extended: true` para los formularios. Express proporciona ambos
+parsers con su dependencia de `body-parser`. Se retiró la copia directa
+1.20.1. La [prueba de cuerpos HTTP](../tests/regression/README.md#cuerpos-http-en-entorno-aislado)
+requiere una base desechable.
+
 ## Actualización acotada de Express 4.22.2
 
-Express queda fijado a `4.22.2`. Se conservaron los rangos originales y las versiones
+En ese paso se fijó Express a `4.22.2`. Se conservaron los rangos originales y las versiones
 resueltas de todas las demás dependencias directas, incluido `body-parser` 1.20.1.
 Para evitar una deduplicación que actualizaba ese parser directo, se resolvió el
 lockfile en un directorio aislado fijando temporalmente las versiones directas,

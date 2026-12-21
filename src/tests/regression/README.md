@@ -6,6 +6,22 @@ no construyen artefactos y no ejecutan loaders. `npm test` requiere la
 aplicación y el corpus de regresión. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
+## Cuerpos HTTP en entorno aislado
+
+Con el servidor y una base desechable activos, ejecutar desde `src/`.
+Se usa el mismo `REGRESSION_BASE_URL` que en el smoke.
+
+```bash
+REGRESSION_ALLOW_WRITES=1 node tests/regression/http-body.mjs --write
+```
+
+Se guardan dos acciones ficticias de tipo `RegressionBody` con un identificador
+aleatorio por ejecución. No hay limpieza automática. La prueba compara el JSON
+y el formulario anidado que devuelve la API. En una ruta inexistente verifica
+que los cuerpos vacíos y los de 10 MiB pasen al 404, que un byte adicional
+produzca 413 y que el JSON inválido produzca 400. Los rechazos pueden aparecer
+en el log de Express. Esta prueba no consulta MongoDB directamente.
+
 ## Borrado de tareas y alta manual
 
 Desde `src/`, estas pruebas ejecutan los manejadores con modelos simulados.
