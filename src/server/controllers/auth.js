@@ -30,14 +30,16 @@ export const register = async (req, res) => {
       password: req.body.password
     };
 
-    let userExists = await checkUser(emailUser);
+    // Check manual accounts only, leaving provider-only identities unchanged.
+    const existing = await Credential.findOne({
+      email: emailUser.email,
+      password: { $exists: true }
+    }).exec();
 
-    if (userExists) {
-      let err = 'Email already registered';
-
+    if (existing) {
       return res.status(401).send({
         accessToken: null,
-        message: err
+        message: 'Email already registered'
       });
     }
     else {

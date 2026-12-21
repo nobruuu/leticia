@@ -1,0 +1,73 @@
+// From src/: node --experimental-vm-modules tests/regression/signup-email.mjs
+// Exercise the manual signup chain without initializing server databases or providers.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { SourceTextModule, SyntheticModule } from 'node:vm';
+
+const email = 'signup-test@leticia.invalid';
+const credentials = [{ email: 'provider@leticia.invalid', provider: 'fixture' }];
+const writes = [];
+class Record {
+  constructor(fields) { Object.assign(this, fields); }
+  async save() { writes.push(this); }
+}
+class User extends Record {
+  static findOne() { return { exec: callback => callback(null, null) }; }
+  populate() { this.roles = [{ name: 'user' }]; return { execPopulate() {} }; }
+}
+class Credential extends Record {
+  static findOne(filter) {
+    return { exec: async () => credentials.find(record => record.email === filter.email &&
+      (!filter.password?.$exists || record.password !== undefined)) };
+  }
+  async save() { await super.save(); credentials.push(this); }
+}
+const db = {
+  user: User, credential: Credential, userdata: Record,
+  role: { findOne: () => ({ exec: () => ({ _id: 'role' }) }) },
+  sessionflow: { findOne: () => ({ exec: () => ({}) }) }
+};
+const mocks = {
+  '../models/index.js': { default: db },
+  '../config/auth.js': { default: {} },
+  '../constants.js': {},
+  '../sessionFlow.js': { selectSessionFlow: () => ({}) },
+  '../utils.js': { consoleError() {} },
+  'human-readable-random-string': { default: () => 'fixture-user' },
+  jsonwebtoken: { default: { sign: () => 'fixture-token' } },
+  bcryptjs: { default: { hashSync: value => 'fixture-' + value, compareSync: (value, digest) => digest === 'fixture-' + value } }
+};
+async function load(file) {
+  const mod = new SourceTextModule(await readFile(new URL('../../server/' + file, import.meta.url), 'utf8'));
+  await mod.link(key => new SyntheticModule(Object.keys(mocks[key]), function () {
+    for (const [name, value] of Object.entries(mocks[key])) this.setExport(name, value);
+  }));
+  await mod.evaluate();
+  return mod.namespace;
+}
+const { default: verify } = await load('middlewares/verifySignup.js');
+const { register } = await load('controllers/auth.js');
+function signup(email, password) {
+  const req = { body: { email, password } };
+  return new Promise(resolve => {
+    const res = {
+      status(code) { this.code = code; return this; },
+      cookie() {},
+      send(body) { resolve([this.code, body]); }
+    };
+    verify.checkDuplicateUsername(req, res, () => verify.checkRolesExisted(req, res, () => register(req, res)));
+  });
+}
+assert.equal((await signup(email, 'first'))[0], 201);
+const count = writes.length;
+const duplicate = [401, { accessToken: null, message: 'Email already registered' }];
+assert.deepEqual(await signup(email, 'different'), duplicate);
+assert.deepEqual(await signup(email, 'first'), duplicate);
+assert.equal(writes.length, count);
+// Provider-only identities retain the prior manual signup behavior.
+assert.equal((await signup('provider@leticia.invalid', 'manual'))[0], 201);
+const beforeFailure = writes.length;
+Credential.findOne = () => ({ exec: async () => { throw new Error('Lookup unavailable'); } });
+assert.deepEqual(await signup(email, 'first'), [500, { message: 'Authentication failed' }]);
+assert.equal(writes.length, beforeFailure);
+console.log('OK manual signup, duplicates, provider-only fixture and failed lookup (controlled IO)');

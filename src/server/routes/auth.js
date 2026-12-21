@@ -13,7 +13,7 @@ router.post('/login', middlewares.checkHeader, controller.login);
 router.post('/register',
   middlewares.checkHeader,
   [
-    middlewares.verifySignup.checkDuplicateUsernameOrEmail,
+    middlewares.verifySignup.checkDuplicateUsername,
     middlewares.verifySignup.checkRolesExisted
   ],
   controller.register
