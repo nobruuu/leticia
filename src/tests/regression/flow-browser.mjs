@@ -242,6 +242,50 @@ try {
   assert.equal((await state()).lastVisitedDoc.docId_s === 'regression-mismatch', false);
   await page.reload(); await settled(); assert.equal(await page.locator('#page-iframe').count(), 0);
   console.log('OK Browser: mismatch/reload fails visibly without displaying another document');
+
+  // Count requests separately from intentional submissions, including browser history.
+  const searchGets = [];
+  const captureSearch = request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/v1/search') searchGets.push([url.searchParams.get('q'), url.searchParams.get('p')]);
+  };
+  const searchStart = writes.length;
+  page.on('request', captureSearch);
+  await navigate(`/search?task=${task}`);
+  const input = page.locator('#query-box');
+  await input.fill('javascript');
+  await input.press('Enter');
+  await page.locator('#serp-results').waitFor();
+  await page.locator('#serp-search .btn-success').click();
+  await settled();
+  assert.deepEqual(searchGets, [['javascript', '1']]);
+  await navigate(`/search?task=${task}&q=javascript&p=2`);
+  await page.locator('#serp-empty').waitFor();
+  await input.fill('event');
+  await input.press('Enter');
+  await page.locator('#serp-results').waitFor();
+  await page.goBack();
+  await page.locator('#serp-empty').waitFor();
+  assert.equal(await input.inputValue(), 'javascript');
+  await page.goForward();
+  await page.locator('#serp-results').waitFor();
+  assert.equal(await input.inputValue(), 'event');
+  // Check URL serialization independently of Solr's query syntax.
+  const special = 'C++ & C#';
+  await page.route('**/v1/search?**', route => route.fulfill({ json: { result: { numFound: 0, docs: [] } } }), { times: 1 });
+  await input.fill(special);
+  await input.press('Enter');
+  await page.locator('#serp-empty').waitFor();
+  await settled();
+  page.off('request', captureSearch);
+  assert.deepEqual(searchGets, [
+    ['javascript', '1'], ['javascript', '2'], ['event', '1'], ['javascript', '2'], ['event', '1'], [special, '1']
+  ]);
+  assert.deepEqual(writes.slice(searchStart).filter(w => w.body.type === 'SearchQuery')
+    .map(w => w.body.details.query), ['javascript', 'javascript', 'event', special]);
+  await navigate('/page?id=regression-mismatch');
+  console.log('OK Browser: one GET per confirmed search change, one action per submit, correct back/forward');
+
   // Temporary routes mount both real Search templates in the existing app.
   // Isolate the extended leaf from its challenge coordinator and intercept only
   // its outgoing navigation. The browser back checks above use the real routes.
@@ -250,7 +294,7 @@ try {
   await page.route('**/v1/search?**', async route => {
     const url = new URL(route.request().url());
     const pageNumber = Number(url.searchParams.get('p'));
-    paginationGets.push(pageNumber);
+    paginationGets.push([url.searchParams.get('q'), pageNumber]);
     const response = await route.fetch();
     const data = await response.json();
     if (pageNumber === 1) pageOneResult = data.result;
@@ -307,6 +351,7 @@ try {
         search.numResults = 25; await root.$nextTick();
         const second = [...search.$el.querySelectorAll('.pagination button')].find(button => button.textContent.trim() === '2');
         if (!second) throw new Error(`Missing pagination control: ${path}`);
+        search.query = 'unsubmitted draft';
         second.click();
         const until = Date.now() + 5000;
         while (Number(router.currentRoute.value.query.p) !== 2 && Date.now() < until) {
@@ -382,7 +427,9 @@ try {
     return { results, searchChecks };
   });
   await page.unroute('**/v1/search?**');
-  assert.deepEqual(paginationGets, [1, 2, 1, 2]);
+  assert.deepEqual(paginationGets, [
+    ['javascript', 1], ['javascript', 2], ['javascript', 1], ['javascript', 2]
+  ]);
   for (const search of clickPolicies.searchChecks) {
     assert.deepEqual({ total: search.total, rendered: search.rendered, page: search.page, paginationActions: search.paginationActions }, { total: 5, rendered: 5, page: 2, paginationActions: 1 }, search.path);
     assert.equal(search.accessibleName, '2 (current page)', search.path);

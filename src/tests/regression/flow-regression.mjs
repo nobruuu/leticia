@@ -4,7 +4,7 @@ import { mock } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { SourceTextModule, SyntheticModule } from 'node:vm';
-import { createRenderer } from 'vue';
+import { createRenderer, reactive, watch } from 'vue';
 import lodash from 'lodash';
 import EventBus from '../../client/modules/eventBus.js';
 import * as coordinator from '../../client/modules/challengeCoordinator.js';
@@ -32,6 +32,7 @@ class FakeTimer {
   stop() { if (!this.stopped) FakeTimer.active--; this.stopped = true; }
 }
 const mocks = {
+  vue: { watch },
   axios: { default: axios }, lodash: { ...lodash, default: lodash },
   // The harness registers these components without rendering the SFC templates.
   'bootstrap-vue-next/components/BContainer': { BContainer: {}, BRow: {}, BCol: {} },
@@ -74,6 +75,8 @@ async function loadModule(filename, source) {
 const progressFile = resolve('client/modules/challengeProgress.js');
 const progress = await loadModule(progressFile, await readFile(progressFile, 'utf8'));
 mocks.challengeProgress = progress;
+const searchFile = resolve('client/modules/searchResults.js');
+mocks.searchResults = await loadModule(searchFile, await readFile(searchFile, 'utf8'));
 // Mount actual Options API instances in Vue 3 without a browser or DOM mocks.
 const renderer = createRenderer({
   createElement: () => ({ children: [] }),
@@ -316,6 +319,59 @@ await check('Document click stores selection before Router navigation; no params
   }
 });
 
+await check('Search follows the confirmed term and page once and ignores stale responses and errors', async () => {
+  const calls = [], previousGet = get, before = alerts.length;
+  get = (url, { params, signal }) => {
+    assert.equal(url, '/v1/search');
+    const pending = deferred();
+    calls.push({ params, signal, ...pending });
+    return pending.promise; // Simulate a transport that can settle even after abort.
+  };
+  const view = reactive({
+    $route: { query: {} }, sendKeystrokeBuffer() {}, sendMouseBuffer() {}
+  });
+  const stop = mocks.searchResults.watchSearchResults(view);
+  const navigate = async query => { view.$route.query = query; await tick(); };
+  const response = id => ({ data: { result: { numFound: 1, docs: [{ docId_s: id }] } } });
+  try {
+    assert.equal(calls.length, 0);
+    await navigate({ q: 'javascript', p: '1' });
+    view.query = 'draft';
+    await navigate({ q: 'javascript', p: '1', task: 'task01' });
+    assert.equal(view.query, 'draft');
+    assert.equal(calls[0].signal.aborted, false);
+    await navigate({ q: 'javascript', p: '2' });
+    await navigate({ q: 'event', p: '1' });
+    assert.deepEqual(calls.map(c => c.params), [
+      { q: 'javascript', p: 1 }, { q: 'javascript', p: 2 }, { q: 'event', p: 1 }
+    ]);
+    assert.deepEqual(calls.map(c => c.signal.aborted), [true, true, false]);
+    calls[2].resolve(response('current'));
+    await tick();
+    calls[0].resolve(response('stale'));
+    calls[1].reject(new Error('Superseded'));
+    await tick();
+    assert.equal(view.searchResults[0].docId_s, 'current');
+    assert.equal(view.serpStatus, 'results');
+    assert.equal(view.query, 'event');
+    await navigate({ q: 'javascript', p: '2' });
+    assert.equal(view.query, 'javascript');
+    assert.equal(view.currentPage, 2);
+    await navigate({});
+    assert(view.displayFullSearch && calls[3].signal.aborted);
+    await navigate({ q: '*' });
+    assert.equal(calls.length, 4);
+    await navigate({ q: 'event' });
+  } finally {
+    stop();
+    get = previousGet;
+  }
+  assert(calls[4].signal.aborted);
+  calls[4].reject(new Error('Unmounted'));
+  await tick();
+  assert.equal(alerts.length, before);
+});
+
 await check('Pagination ignores repeats and restores the confirmed page after failed or replaced navigation', async () => {
   for (const name of ['SearchModule', 'search/SearchModule']) {
     const Search = await component(name);
@@ -324,9 +380,9 @@ await check('Pagination ignores repeats and restores the confirmed page after fa
     const receiver = {
       currentPage: 1,
       paginationNavigation: null,
-      query: 'javascript',
+      query: 'unsubmitted draft',
       taskId: 'task01',
-      $route: { query: { p: '1' } },
+      $route: { query: { q: 'javascript', p: '1' } },
       actionHandler: { pagination: (_, page) => ({ type: 'Pagination', page }) },
       sender: { sendGenericAction: async action => { actions.push(action); return { data: {} }; } },
       $router: { push: location => {

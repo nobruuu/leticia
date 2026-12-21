@@ -159,11 +159,10 @@ import {
   BRow as BvnRow,
   BCol as BvnCol
 } from 'bootstrap-vue-next/components/BContainer';
-import Axios from 'axios';
 import { throttle } from 'lodash';
 
 import EventBus from '../../modules/eventBus';
-import * as Constants from '../../services/Constants';
+import { watchSearchResults } from '../../modules/searchResults';
 import { deepCopy, isArray } from '../../services/Utils';
 
 import ActionHandler from '../../trackers/ActionHandler';
@@ -228,15 +227,6 @@ export default {
     }
   },
 
-  watch: {
-    '$route.query.q': function(query) {
-      this.searchQuery();
-    },
-    '$route.query.p': function(page) {
-      this.searchQuery();
-    }
-  },
-
   mounted() {
     this.taskId = this.$route.query.task;
 
@@ -263,7 +253,7 @@ export default {
 
     EventBus.$emit('leticia-current-task', { currentTask: true });
 
-    this.searchQuery();
+    watchSearchResults(this);
     this.resetBookmarks();
   },
 
@@ -286,45 +276,8 @@ export default {
       this.$router.push({ path: '/extended-challenge/search', query: { task: this.taskId, q: this.query, p: 1 }});
       this.searchAction(this.query);
     },
-    searchQuery() {
-      // dgacitua: Send keystrokes and mouse actions
-      this.sendKeystrokeBuffer();
-      this.sendMouseBuffer();
-      
-      // dgacitua: Send search request
-      this.query = this.query || this.$route.query.q || '';
-      this.currentPage = Number(this.$route.query.p) || 1;
-
-      if (this.query.length > 0 && this.query !== '*') {
-        this.serpStatus = 'loading';
-        this.displayFullSearch = false;
-
-        //this.searchAction(this.query);
-        
-        Axios.get(`${Constants.backendApiUrl}/search?q=${this.query}&p=${this.currentPage || 1}`)
-          .then((res) => {
-            this.displayFullSearch = false;
-            this.numResults = res.data.result.numFound || 0;
-            this.numStart = res.data.result.start || 0;
-            this.searchResults = res.data.result.docs || [];
-
-            //console.log(this.searchResults);
-
-            if (this.searchResults.length > 0) this.serpStatus = 'results';
-            else this.serpStatus = 'empty';
-          })
-          .catch((err) => {
-            console.error(err);
-            alert('An error ocurred while performing search [Code 472]');
-            this.serpStatus = 'empty'
-          });
-      }
-      else {
-        this.displayFullSearch = true;
-      }
-    },
     queryPage(pageNum) {
-      return { path: '/extended-challenge/search', query: { task: this.taskId, q: this.query, p: pageNum }};
+      return { path: '/extended-challenge/search', query: { task: this.taskId, q: this.$route.query.q, p: pageNum }};
     },
     resetBookmarks() {
       if (!isArray(this.$store.getters.bookmarks)) this.$store.commit({ type: 'setBookmarks', list: [] });

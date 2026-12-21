@@ -344,6 +344,22 @@ cuando el router cancela o reemplaza una navegación. El test de navegador
 comprueba un GET y una acción Pagination por selección explícita en ambas
 variantes de Search.
 
+### Consultas, historial y acciones del participante
+
+Las dos vistas de búsqueda usan [un observador de término y página](../../client/modules/searchResults.js).
+El envío genera una acción `SearchQuery`. El cambio de término o página en la
+ruta confirmada genera un GET de resultados. Reenviar el mismo término en la
+primera página conserva la acción sin repetir la petición. Al paginar se usa
+el término confirmado aunque el usuario haya escrito un borrador.
+
+`npm run test:flow` simula respuestas fuera de orden, errores tardíos y
+cancelación al salir. `flow-browser.mjs` cuenta por separado los GET y las
+acciones interceptadas al enviar, reenviar, cambiar de término desde la
+segunda página y recorrer el historial. Con cinco documentos, la página 2
+real está vacía. En otra prueba se amplía el total para probar los controles
+de ambas vistas. La consulta `C++ & C#` usa una respuesta simulada para
+verificar el texto transmitido al backend sin depender de la sintaxis de Solr.
+
 El renderer controlado usa módulos experimentales de `node:vm` y la
 interacción completa con controles se comprueba en Chromium. El target legacy
 del build no certifica soporte para IE con Vue 3.
