@@ -292,10 +292,25 @@ inválido debe bloquear el envío. Con datos válidos comprueba una única solic
 interceptada, su URL y su payload en el endpoint de autenticación.
 Las excepciones de JavaScript y errores de consola inesperados hacen fallar la
 prueba. El fallo HTTP de snapshot provocado se verifica por separado. Los warnings
-y errores de recursos se informan sin silenciarlos; los assets MDN locales no se
-modifican desde el test. Sólo se admiten los dos 404 históricos de fuentes MDN;
-cualquier otro error de recurso hace fallar el test. Un control adicional de
+y errores de recursos se informan sin silenciarlos. Cualquier 404, incluidos
+los de fuentes MDN, hace fallar la prueba. Un control adicional de
 TypingTest verifica la interpolación del progreso con entrada real y avance Next.
+
+**Fuentes del corpus de ejemplo.** Con la caché deshabilitada, la prueba abre
+los cinco resultados de `javascript` en el visor. Comprueba que Chromium carga
+Inter y JetBrains Mono y que las peticiones de fuentes devuelven HTTP 200
+desde la carpeta local de cada documento. La prueba no modifica el corpus.
+
+Las copias antiguas pueden conservar precargas hacia `/static/client/`.
+El [descargador](../../server/components/documentDownloader.js) retira las
+precargas de fuentes relativas a la raíz al preparar la vista previa y al
+indexar. El CSS sigue resolviendo los archivos locales. Activar un nuevo
+build conserva el HTML existente. Para actualizar esas copias, respaldar
+el corpus y ensayar `cleanDocument(path, url)` sobre los HTML principales
+en un entorno aislado. Para este cambio, el único efecto esperado en cada
+HTML de ejemplo es la eliminación de las dos etiquetas de precarga de fuentes.
+Comprobar las diferencias antes de reemplazar los archivos. Este ajuste de
+HTML por sí solo no requiere volver a descargar ni reindexar los documentos.
 
 Ejemplo con una imagen local que ya contenga Playwright/Chromium y la webapp activa:
 

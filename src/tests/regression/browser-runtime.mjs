@@ -31,12 +31,10 @@ export async function installRuntimeHelpers(context) {
   });
 }
 
-// These two absolute font references belong to the retained offline MDN corpus,
-// not to the Vue bundle. Keep reporting them, but reject any new resource error.
+// Only the deliberately failed progress save may produce a resource error.
 export function assertResourceErrors(messages, expectedSnapshotFailure = false) {
   for (const message of messages) {
-    const font = message.includes('404') && /\/static\/client\/(?:jetbrains-mono-latin\.119994ed445212c7|inter-latin\.9a3b1bc220d426ef)\.woff2/.test(message);
     const snapshot = expectedSnapshotFailure && message.includes('503') && message.includes('/v1/userdata/flow-browser-fixture');
-    assert(font || snapshot, `Unexpected resource error: ${message}`);
+    assert(snapshot, `Unexpected resource error: ${message}`);
   }
 }

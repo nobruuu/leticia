@@ -125,6 +125,10 @@ class DocumentDownloader {
       let htmlString = htmlFile.toString();
       let $ = cheerio.load(htmlFile);
 
+      // Root-relative font hints point at LETICIA after download. The local
+      // stylesheets already resolve their @font-face URLs inside the snapshot.
+      $('link[rel~="preload" i][as="font" i][href^="/"]:not([href^="//"])').remove();
+
       // dgacitua: Remove onclick attribute from anchor tags
       $('a').each((i, elem) => {
         $(elem).removeAttr('onclick');

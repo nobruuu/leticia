@@ -448,6 +448,39 @@ try {
   console.log('OK Browser: both Search templates render five results, paginate with one GET/action, and restore the accessible current page after cancellation');
   console.log('OK Browser: both Search templates preserve normal/Ctrl/Cmd/Shift/middle click policy against previous BLink/Router 3');
 
+  // Verify the font files actually load from each offline MDN snapshot.
+  await devtools.send('Network.enable');
+  await devtools.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await navigate(search);
+  const fonts = [];
+  const captureFont = response => {
+    if (response.request().resourceType() === 'font') fonts.push(response);
+  };
+  page.on('response', captureFont);
+  for (const id of ['doc01', 'doc02', 'doc03', 'doc04', 'doc05']) {
+    fonts.length = 0;
+    await page.locator(`.result-title[href$="id=${id}"]`).click();
+    const loaded = await page.frameLocator('#page-iframe').locator('h1').evaluate(async heading => {
+      const faces = heading.ownerDocument.fonts;
+      const families = await Promise.all(['Inter', 'JetBrains Mono'].map(async family => {
+        const matches = await faces.load(`16px "${family}"`, 'A');
+        return matches.length > 0 && matches.every(face => face.status === 'loaded');
+      }));
+      await faces.ready;
+      return families;
+    });
+    assert.deepEqual(loaded, [true, true], `Missing Inter or JetBrains Mono in ${id}`);
+    assert(fonts.length >= 2, `Missing font requests in ${id}`);
+    for (const response of fonts) {
+      assert.equal(response.status(), 200, response.url());
+      assert(response.url().startsWith(new URL(`/assets/documents/${id}/`, base).href), response.url());
+    }
+    await page.goBack();
+    await page.locator('#serp-results').waitFor();
+  }
+  page.off('response', captureFont);
+  console.log('OK Browser: all five MDN documents load Inter and JetBrains Mono locally without cache');
+
   await navigate('/typing');
   assert.match(await page.locator('.progress').innerText(), /0%\s*completed/);
   await page.locator('#leticia-content input').fill(await page.locator('#sample-text').innerText());
