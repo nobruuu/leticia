@@ -110,17 +110,13 @@ export default {
   },
   methods: {
     handleRegister() {
-      console.log('Register user!', this.form.email, this.form.password);
-
       this.$store.dispatch('auth/register', this.form)
         .then((res) => {
-          console.log('User Registered Successfully!');
           this.message = res.message;
           this.successful = true;
           this.$router.push('/');
         })
         .catch((err) => {
-          console.error(err);
           this.message = err.message;
           this.successful = false;
         });

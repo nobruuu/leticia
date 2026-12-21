@@ -8,7 +8,7 @@ import { selectSessionFlow } from '../sessionFlow.js';
 import db from '../models/index.js';
 
 import * as Constants from '../constants.js';
-import { consoleError, consoleLog } from '../utils.js';
+import { consoleError } from '../utils.js';
 
 const User = db.user;
 const UserData = db.userdata;
@@ -16,11 +16,15 @@ const Role = db.role;
 const Credential = db.credential;
 const SessionFlow = db.sessionflow;
 
+// Database and provider errors may include credentials or request metadata.
+function authFailure(res, operation) {
+  consoleError(operation);
+  return res.status(500).send({ message: 'Authentication failed' });
+}
+
 /* MANUAL REGISTER */
 export const register = async (req, res) => {
   try {
-    consoleLog('Redirected from LETICIA Register', req.body.email);
-
     let emailUser = {
       email: req.body.email,
       password: req.body.password
@@ -30,7 +34,6 @@ export const register = async (req, res) => {
 
     if (userExists) {
       let err = 'Email already registered';
-      consoleError('EmailAuthError', err, emailUser.email);
 
       return res.status(401).send({
         accessToken: null,
@@ -142,17 +145,14 @@ export const register = async (req, res) => {
     return res.status(200).send(jwtData);
     */
   }
-  catch (err) {
-    consoleError('RegisterError', err);
-    return res.status(500).send({ message: err });
+  catch {
+    return authFailure(res, 'RegisterError');
   }
 };
 
 /* MANUAL LOGIN */
 export const login = async (req, res) => {
   try {
-    consoleLog('Redirected from LETICIA Login', req.body.email);
-
     let emailUser = {
       email: req.body.email,
       password: req.body.password
@@ -205,7 +205,6 @@ export const login = async (req, res) => {
     }
     else {
       let err = 'Email is not registered';
-      consoleError('EmailAuthError', err, emailUser.email);
 
       return res.status(401).send({
         accessToken: null,
@@ -255,17 +254,14 @@ export const login = async (req, res) => {
     }
     */
   }
-  catch (err) {
-    consoleError('LoginError', err);
-    return res.status(500).send({ message: err });
+  catch {
+    return authFailure(res, 'LoginError');
   }
 };
 
 /* GOOGLE LOGIN */
 export const googleLogin = async (req, res) => {
   try {
-    //consoleLog('Redirected from Google', req.user);
-
     let oauthUser = {
       //displayName: req.user.displayName,
       //name: req.user.name.givenName,
@@ -315,8 +311,6 @@ export const googleLogin = async (req, res) => {
         res.cookie('jwt', JSON.stringify(jwtData));
         res.cookie('sessionflow', JSON.stringify(sessionFlow));
         res.cookie('userdata', JSON.stringify(userdata.state));
-
-        //consoleLog('OAuthLogin', 'Google', jwtData, sessionFlow, userdata.state);
 
         return res.redirect(`${req.protocol}://${Constants.leticiaHost}:${Constants.leticiaPort}`);
         //return res.status(200).send(jwtData);
@@ -378,23 +372,19 @@ export const googleLogin = async (req, res) => {
       res.cookie('sessionflow', JSON.stringify(sessionFlow));
       res.cookie('userdata', JSON.stringify(userdata.state));
       
-      //consoleLog('OAuthRegister', 'Google', jwtData, sessionFlow);
 
       return res.redirect(`${req.protocol}://${Constants.leticiaHost}:${Constants.leticiaPort}`);
       //return res.status(200).send(jwtData);
     }
   }
-  catch (err) {
-    consoleError('GoogleAuthError', err);
-    return res.status(500).send({ message: err });
+  catch {
+    return authFailure(res, 'GoogleAuthError');
   }
 };
 
 /* FACEBOOK LOGIN */
 export const facebookLogin = async (req, res) => {
   try {
-    //consoleLog('Redirected from Facebook', req.user);
-
     let oauthUser = {
       //displayName: req.user.displayName,
       //name: req.user._json.name,
@@ -445,8 +435,6 @@ export const facebookLogin = async (req, res) => {
         res.cookie('jwt', JSON.stringify(jwtData));
         res.cookie('sessionflow', JSON.stringify(sessionFlow));
         res.cookie('userdata', JSON.stringify(userdata.state));
-
-        //consoleLog('OAuthLogin', 'Facebook', jwtData, sessionFlow, userdata.state);
 
         return res.redirect(`${req.protocol}://${Constants.leticiaHost}:${Constants.leticiaPort}`);
         //return res.status(200).send(jwtData);
@@ -510,22 +498,19 @@ export const facebookLogin = async (req, res) => {
       res.cookie('sessionflow', JSON.stringify(sessionFlow));
       res.cookie('userdata', JSON.stringify(userdata.state));
 
-      //consoleLog('OAuthRegister', 'Facebook', jwtData, sessionFlow);
       
       return res.redirect(`${req.protocol}://${Constants.leticiaHost}:${Constants.leticiaPort}`);
       //return res.status(200).send(jwtData);
     }
   }
-  catch (err) {
-    consoleError('FacebookAuthError', err);
-    return res.status(500).send({ message: err });
+  catch {
+    return authFailure(res, 'FacebookAuthError');
   }
 };
 
 /* CHECK VALID CREDENTIALS */
 export const checkUser = async (userData) => {
   try {
-    //consoleLog('Checking User!', userData);
     let credential = await Credential.findOne({ email: userData.email }).exec();
     
     if (credential) {
@@ -539,8 +524,8 @@ export const checkUser = async (userData) => {
       return false;
     }
   }
-  catch (err) {
-    consoleError('CheckUserError', err);
+  catch {
+    consoleError('CheckUserError');
     return false;
   }
 };

@@ -160,17 +160,13 @@ export default {
   },
   methods: {
     handleLogin() {
-      console.log('Login user!', this.form.email, this.form.password);
-      
       this.$store.dispatch('auth/login', this.form)
         .then((res) => {
-          console.log('User Logged In Successfully!');
           this.message = res.message;
           this.successful = true;
           this.$router.push('/');
         })
         .catch((err) => {
-          console.error(err);
           this.message = err.message;
           this.successful = false;
         });

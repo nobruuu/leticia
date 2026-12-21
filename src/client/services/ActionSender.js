@@ -72,7 +72,6 @@ class ActionSenderService {
       details: {}
     };
 
-    console.log('UserLog', message);
     return Axios.post(API_URL + '/userlog', message);
 
     /*
@@ -92,7 +91,6 @@ class ActionSenderService {
       }
     };
 
-    console.log('UserLog', message);
     return Axios.post(API_URL + '/actions', message);
     */
   }

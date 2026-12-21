@@ -200,6 +200,11 @@ flow conservados, rechazo de snapshots incompatibles, guardados lentos antes del
 avance global, error de persistencia sin navegación, selección documental y timer.
 Los errores de snapshot provocados por el test son intencionales.
 
+En Login y Register se simulan un envío aceptado y otro rechazado con el cuerpo
+de la petición en el error de Axios. Se comprueban la acción de Vuex, el mensaje
+y la navegación. Los manejadores deben dejar la consola en silencio en ambos casos.
+La persistencia y los registros del servidor se comprueban por separado.
+
 El coordinador permanece activo al navegar desde `/challenge` a sus vistas hermanas.
 Al reentrar, se reemplaza únicamente el coordinador anterior; el avance global,
 UserHub y logout lo retiran y esperan cualquier transición interna pendiente.

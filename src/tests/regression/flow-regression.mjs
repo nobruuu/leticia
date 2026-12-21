@@ -1,5 +1,6 @@
 // No API/Mongo writes. Exercise the actual Vue 3 component scripts with controlled IO.
 import assert from 'node:assert/strict';
+import { mock } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { SourceTextModule, SyntheticModule } from 'node:vm';
@@ -38,6 +39,8 @@ const mocks = {
   'bootstrap-vue-next/components/BCard': { BCard: {}, BCardText: {} },
   'bootstrap-vue-next/components/BInputGroup': { BInputGroup: {} },
   'bootstrap-vue-next/components/BFormInput': { BFormInput: {} },
+  'bootstrap-vue-next/components/BForm': { BForm: {} },
+  User: { default: class {} },
   'bootstrap-vue-next/components/BPagination': { BPagination: {} },
   'bootstrap-vue-next/components/BImg': { BImg: {} },
   'bootstrap-vue-next/components/BLink': { BLink: {} },
@@ -103,6 +106,41 @@ function store() {
   } };
 }
 async function check(name, fn) { await fn(); console.log('OK ' + name); }
+
+for (const name of ['Login', 'Register']) {
+  await check(`${name}: successful and rejected submissions keep credentials out of the console`, async () => {
+    const options = await component('auth/' + name);
+    // Let Node emit the VM modules warning before capturing application logs.
+    await tick();
+    for (const rejected of [false, true]) {
+      const form = { email: 'auth-test@leticia.invalid', password: 'fixture-password' };
+      const calls = [], paths = [];
+      const authStore = store();
+      authStore.state.auth.status.loggedIn = false;
+      authStore.dispatch = async (action, payload) => {
+        calls.push([action, payload]);
+        // Axios errors can contain the full request body.
+        if (rejected) throw Object.assign(new Error('Rejected'), { config: { data: JSON.stringify(payload) } });
+        return { message: 'Accepted' };
+      };
+      const vm = instance(options, authStore, { push: path => paths.push(path) });
+      const logs = ['log', 'error', 'warn', 'info', 'debug'].map(level => mock.method(console, level, () => {}));
+      try {
+        vm.form = { ...form };
+        vm['handle' + name]();
+        await tick();
+        assert.deepEqual(calls, [['auth/' + name.toLowerCase(), form]]);
+        assert.equal(vm.successful, !rejected);
+        assert.equal(vm.message, rejected ? 'Rejected' : 'Accepted');
+        assert.deepEqual(paths, rejected ? [] : ['/']);
+        assert(logs.every(fn => fn.mock.callCount() === 0), 'Auth handlers must keep the console silent');
+      } finally {
+        for (const fn of logs) fn.mock.restore();
+        destroy(vm);
+      }
+    }
+  });
+}
 
 await check('EventBus: synchronous on/emit, payload identity, registration order, off', () => {
   const payload = { id: 4 }, calls = [];
