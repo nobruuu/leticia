@@ -296,10 +296,16 @@ y errores de recursos se informan sin silenciarlos. Cualquier 404, incluidos
 los de fuentes MDN, hace fallar la prueba. Un control adicional de
 TypingTest verifica la interpolación del progreso con entrada real y avance Next.
 
-**Fuentes del corpus de ejemplo.** Con la caché deshabilitada, la prueba abre
+**Visor del corpus de ejemplo.** Con la caché deshabilitada, la prueba abre
 los cinco resultados de `javascript` en el visor. Comprueba que Chromium carga
 Inter y JetBrains Mono y que las peticiones de fuentes devuelven HTTP 200
 desde la carpeta local de cada documento. La prueba no modifica el corpus.
+
+En cada artículo se comprueba que el iframe conserva `sandbox="allow-same-origin"`.
+El descargador conserva el texto de los enlaces y retira sus destinos. La prueba
+pulsa el texto enlazado con el ratón desde la página principal y verifica que se
+mantienen el artículo y la ruta, sin errores por ejecución de scripts. Los
+ejemplos de código que muestran `onclick` como texto deben seguir siendo legibles.
 
 Las copias antiguas pueden conservar precargas hacia `/static/client/`.
 El [descargador](../../server/components/documentDownloader.js) retira las
@@ -307,8 +313,8 @@ precargas de fuentes relativas a la raíz al preparar la vista previa y al
 indexar. El CSS sigue resolviendo los archivos locales. Activar un nuevo
 build conserva el HTML existente. Para actualizar esas copias, respaldar
 el corpus y ensayar `cleanDocument(path, url)` sobre los HTML principales
-en un entorno aislado. Para este cambio, el único efecto esperado en cada
-HTML de ejemplo es la eliminación de las dos etiquetas de precarga de fuentes.
+en un entorno aislado. En las cinco copias originales se espera eliminar
+las dos precargas de fuentes y los atributos `href="javascript:void(0)"`.
 Comprobar las diferencias antes de reemplazar los archivos. Este ajuste de
 HTML por sí solo no requiere volver a descargar ni reindexar los documentos.
 

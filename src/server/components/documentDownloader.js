@@ -129,16 +129,9 @@ class DocumentDownloader {
       // stylesheets already resolve their @font-face URLs inside the snapshot.
       $('link[rel~="preload" i][as="font" i][href^="/"]:not([href^="//"])').remove();
 
-      // dgacitua: Remove onclick attribute from anchor tags
-      $('a').each((i, elem) => {
-        $(elem).removeAttr('onclick');
-      });
-
-      // dgacitua: Remove all external links
-      $('a[href]').each((i, elem) => {
-        $(elem).attr('href', 'javascript:void(0)');
-        $(elem).removeAttr('target');
-      });
+      // Keep link text and click tracking without navigating or asking the
+      // sandboxed viewer to execute a javascript: URL.
+      $('a, area').removeAttr('href').removeAttr('target');
 
       // dgacitua: Remove all iframes and frames
       $('iframe,frame').each((i, elem) => {

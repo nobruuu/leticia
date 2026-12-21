@@ -460,6 +460,7 @@ try {
   for (const id of ['doc01', 'doc02', 'doc03', 'doc04', 'doc05']) {
     fonts.length = 0;
     await page.locator(`.result-title[href$="id=${id}"]`).click();
+    await checkOfflineLink(id);
     const loaded = await page.frameLocator('#page-iframe').locator('h1').evaluate(async heading => {
       const faces = heading.ownerDocument.fonts;
       const families = await Promise.all(['Inter', 'JetBrains Mono'].map(async family => {
@@ -479,6 +480,7 @@ try {
     await page.locator('#serp-results').waitFor();
   }
   page.off('response', captureFont);
+  console.log('OK Browser: clicks on all five offline articles keep the sandbox and document intact');
   console.log('OK Browser: all five MDN documents load Inter and JetBrains Mono locally without cache');
 
   await navigate('/typing');
@@ -498,4 +500,30 @@ try {
 } finally {
   if (errors.length) console.error('Browser errors:', JSON.stringify([...new Set(errors.map(e => e.split('\n')[0]))]));
   await context.close(); await browser.close();
+}
+
+async function checkOfflineLink(id) {
+  const iframe = page.locator('#page-iframe');
+  assert.equal(await iframe.getAttribute('sandbox'), 'allow-same-origin');
+  await page.waitForFunction(() => {
+    const doc = document.querySelector('#page-iframe')?.contentDocument;
+    return doc?.readyState === 'complete' && !!doc.querySelector('h1');
+  });
+  // Inspect from the parent before Playwright injects helpers into the sandbox.
+  const target = await iframe.evaluate(frame => {
+    const doc = frame.contentDocument;
+    if (doc.querySelector('a[href], area[href], [onclick], script')) throw new Error('Active content in viewer');
+    const link = [...doc.querySelectorAll('main p a')].find(a => a.getClientRects().length && a.innerText.trim());
+    if (!link) throw new Error('Missing article link text');
+    link.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const rect = link.getClientRects()[0], outer = frame.getBoundingClientRect();
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+    if (!link.contains(doc.elementFromPoint(x, y))) throw new Error('Link text is covered');
+    return { x: x + outer.left, y: y + outer.top, url: doc.URL };
+  });
+  assert(new URL(target.url).pathname.startsWith(`/assets/documents/${id}/`));
+  await page.mouse.click(target.x, target.y);
+  await settled();
+  assert.equal(await iframe.evaluate(frame => frame.contentDocument.URL), target.url);
+  assert.equal(new URL(page.url()).searchParams.get('id'), id);
 }
