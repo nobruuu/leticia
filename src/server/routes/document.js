@@ -61,10 +61,10 @@ const downloader = new DocumentDownloader();
  *                    description: A list of the `taskId`s where the document is relevant (can be an empty array)
  *            example:
  *              docId: doc01
- *              url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/mousemove_event"
+ *              url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event"
  *              locale: en
- *              title: "Element: mousemove event"
- *              snippet: "The mousemove event is fired at an element when a pointing device (usually a mouse) is moved while the cursor's hotspot is inside it."
+ *              title: "Element: keydown event"
+ *              snippet: "The keydown event is fired when a key is pressed."
  *              keywords: [javascript, event]
  *              relevant: [task01]
  *      responses:
@@ -131,10 +131,10 @@ const previewDocument = async (request, response, next) => {
  *                    description: A list of the `taskId`s where the document is relevant (can be an empty array)
  *            example:
  *              docId: doc01
- *              url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/mousemove_event"
+ *              url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event"
  *              locale: en
- *              title: "Element: mousemove event"
- *              snippet: "The mousemove event is fired at an element when a pointing device (usually a mouse) is moved while the cursor's hotspot is inside it."
+ *              title: "Element: keydown event"
+ *              snippet: "The keydown event is fired when a key is pressed."
  *              keywords: [javascript, event]
  *              relevant: [task01]
  *      responses:

@@ -9,6 +9,8 @@ async function main() {
   const flowId = identifier(process.env.REGRESSION_FLOW || 'flow1');
   const docId = identifier(process.env.REGRESSION_DOCUMENT || 'doc01');
   const query = process.env.REGRESSION_QUERY || 'javascript';
+  const checkKeydown = process.env.REGRESSION_CHECK_DOC01 || '0';
+  assert(['0', '1'].includes(checkKeydown), 'REGRESSION_CHECK_DOC01 debe ser 0 o 1');
 
   console.log(`Smoke de sólo lectura: ${base.origin}; flow=${flowId}; documento=${docId}`);
 
@@ -101,6 +103,28 @@ async function main() {
     html(response);
     assert.notEqual(response.body, index, 'El documento devolvió index de la SPA');
   });
+
+  if (checkKeydown === '1') {
+    await check('doc01 de ejemplo: resultado de keydown y contenido local', async () => {
+      const { load } = await import('cheerio');
+      const { result } = json(await get('/v1/search?q=keydown&p=1'));
+      assert.equal(result.query, 'keydown');
+      const matches = result.docs.filter(value => value.docId_s === 'doc01');
+      assert.equal(matches.length, 1, 'Se esperaba un único doc01 en la primera página de keydown');
+      const [hit] = matches;
+      assert.equal(hit.title_t, 'Element: keydown event', 'Título incorrecto de doc01');
+      assert.equal(hit.url_s, 'https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event',
+        'Fuente incorrecta de doc01. Revisar la carga del corpus de ejemplo');
+      // The old mousemove article also listed "keydown" in its sidebar.
+      assert.match(load(hit.searchSnippet).text(), /\bkeydown\s+event\b/i, 'Extracto incorrecto de doc01');
+      const response = await request(documentURL(base, hit), { timeout });
+      html(response);
+      const $ = load(response.body);
+      assert.equal($('h1').first().text().trim(), hit.title_t, 'Encabezado incorrecto de doc01');
+      assert.match($('p').text().replace(/\s+/g, ' '), /\bkeydown event is fired when a key is pressed\b/i,
+        'Falta la descripción de keydown en el cuerpo de doc01');
+    });
+  }
   console.log('Smoke completo. No se enviaron escrituras ni se solicitó /tasks/shuffle.');
 }
 

@@ -31,10 +31,39 @@ Opciones por entorno:
 | `REGRESSION_QUERY` | `javascript`, keyword del corpus versionado |
 | `REGRESSION_DOCUMENT` | `doc01`, debe aparecer en la primera página |
 | `REGRESSION_DOCUMENT_PATH` | Opcional: exigir también un path exacto |
+| `REGRESSION_CHECK_DOC01` | `0` por defecto. Con `1` comprueba además el contenido de keydown del corpus de ejemplo corregido. |
 
 La query/path se basan en `extras/load-example-content.sh`; no certifican que ese
 contenido esté cargado en una instancia concreta. El test conserva los contratos
 del baseline; cambiar sus expectativas requiere una decisión explícita.
+
+### Verificar el contenido de doc01
+
+Desde `src/`, con el [corpus de ejemplo](../../../extras/load-example-content.sh)
+ya cargado en la instancia de prueba, ejecutar
+
+```bash
+REGRESSION_CHECK_DOC01=1 npm test
+```
+
+Este control adicional hace dos GET. Busca `keydown` en la primera página,
+comprueba que haya un único resultado `doc01` con el título, la URL de MDN y el
+extracto esperados, y abre la ruta local de ese resultado para revisar el
+encabezado y el párrafo que explica el evento. No exige una posición fija.
+Se ejecuta además de la consulta habitual, incluso si se personaliza con
+`REGRESSION_QUERY` o `REGRESSION_DOCUMENT`.
+
+Las cargas anteriores pueden seguir mostrando `mousemove`. Construir o activar
+la aplicación conserva los documentos. Reindexar desde MongoDB vuelve a usar
+el texto anterior. Para ensayar el reemplazo, usar una copia aislada y
+recuperable de los archivos, MongoDB y Solr. Registrar los resultados previos,
+retirar solo `doc01` con `DELETE /v1/documents/one/doc01` y enviar a
+`POST /v1/documents/index` solo el JSON de `doc01` del cargador corregido.
+El reemplazo requiere acceso al artículo o a una copia de la fuente y no es
+atómico. Si falla, descartar la copia de ensayo y partir del respaldo.
+Comprobar el smoke ampliado, los cinco documentos en MongoDB y Solr y la
+apertura desde la interfaz antes de usar el corpus. El smoke no realiza
+ninguno de estos cambios.
 
 ## Identidad y persistencia (separadas del smoke)
 
@@ -169,8 +198,8 @@ Pruebas dirigidas con otra cuenta E2E si corresponde:
 ## Limitaciones conocidas del baseline (no corregidas aquí)
 
 - Instrucciones de flow1 hablan de tres tareas; el loader define dos.
-- doc01 tiene metadata keydown y URL/contenido mousemove; el smoke valida identidad
-  y disponibilidad local, no que esa metadata sea semánticamente correcta.
+- El corpus original mezclaba el título de keydown con el contenido de mousemove.
+  El [control adicional de doc01](#verificar-el-contenido-de-doc01) distingue ambas cargas.
 - El botón usa tres bookmarks; no prueba que SessionFlow.minDocs controle el umbral.
 - La restauración del índice 0 y la conservación de la asignación están cubiertas
   por las pruebas de flujo; un snapshot válido no debe provocar otro shuffle.

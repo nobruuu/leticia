@@ -308,7 +308,7 @@ curl -X 'POST' \
   -w "\n" \
   -d '{
   "docId": "doc01",
-  "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/mousemove_event",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event",
   "locale": "en",
   "title": "Element: keydown event",
   "snippet": "The keydown event is fired when a key is pressed.",
