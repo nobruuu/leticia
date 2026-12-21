@@ -94,6 +94,8 @@ export default {
       if (this.scrollListener) this.scrollListener.cancel();
       clearInterval(this.mouseBufferInterval);
       this.mouseBufferInterval = null;
+      // A short visit may end before the first periodic flush.
+      this.sendMouseBuffer();
       this.iframeElement = null;
     },
     visitPage() {

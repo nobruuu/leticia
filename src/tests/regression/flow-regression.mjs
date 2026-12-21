@@ -440,6 +440,24 @@ await check('DisplayPage only accepts selected document matching query.id; inval
   destroy(vm);
 });
 
+await check('DisplayPage flushes only pending mouse events on document change and unmount', async () => {
+  const vm = instance(await component('search/DisplayPage'), store());
+  const batches = [];
+  vm.sender = { sendMouseBuffer: async batch => { batches.push(batch); return { data: {} }; } };
+  vm.mouseBuffer.push({ type: 'MouseClick', url: '/page?id=doc01' });
+  vm.stopTracking();
+  vm.stopTracking();
+  vm.mouseBuffer.push({ type: 'MouseMovement', url: '/page?id=doc02' });
+  vm.sendMouseBuffer(); // Periodic flush.
+  vm.mouseBuffer.push({ type: 'MouseClick', url: '/page?id=doc02' });
+  destroy(vm);
+  assert.deepEqual(batches, [
+    [{ type: 'MouseClick', url: '/page?id=doc01' }],
+    [{ type: 'MouseMovement', url: '/page?id=doc02' }],
+    [{ type: 'MouseClick', url: '/page?id=doc02' }]
+  ]);
+});
+
 await check('UserHub saves once before starting timer/navigation on repeated resume clicks', async () => {
   const Hub = await component('hubs/UserHub'), s = store(), wait = deferred();
   s.state.sessionFlow.stages[0].timeLimit = 30; s.state.timerTime = 600;

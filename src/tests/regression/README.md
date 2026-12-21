@@ -307,6 +307,15 @@ pulsa el texto enlazado con el ratón desde la página principal y verifica que 
 mantienen el artículo y la ruta, sin errores por ejecución de scripts. Los
 ejemplos de código que muestran `onclick` como texto deben seguir siendo legibles.
 
+Con los POST interceptados se comprueba que un desplazamiento vertical a 300 px
+produce `x_scr=0` e `y_scr=300` y que al regresar a la búsqueda llega un solo
+clic del artículo correcto. `test:flow` cubre el envío de eventos de ratón
+pendientes al cambiar o desmontar el documento, incluso después de un envío
+periódico. Esto no garantiza la entrega si se cierra el navegador o falla la red.
+Al comparar datos históricos, identificar la versión del cliente. En las
+versiones anteriores el visor (`source=Page`) invertía los ejes y podía perder
+los últimos eventos de ratón de cada visita.
+
 Las copias antiguas pueden conservar precargas hacia `/static/client/`.
 El [descargador](../../server/components/documentDownloader.js) retira las
 precargas de fuentes relativas a la raíz al preparar la vista previa y al

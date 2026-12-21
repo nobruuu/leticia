@@ -459,6 +459,7 @@ try {
   page.on('response', captureFont);
   for (const id of ['doc01', 'doc02', 'doc03', 'doc04', 'doc05']) {
     fonts.length = 0;
+    const visitStart = writes.length;
     await page.locator(`.result-title[href$="id=${id}"]`).click();
     await checkOfflineLink(id);
     const loaded = await page.frameLocator('#page-iframe').locator('h1').evaluate(async heading => {
@@ -478,6 +479,10 @@ try {
     }
     await page.goBack();
     await page.locator('#serp-results').waitFor();
+    const clicks = writes.slice(visitStart).filter(w => w.path === '/v1/mouseactions/buffer')
+      .flatMap(w => w.body).filter(event => event.source === 'Page' && event.type === 'MouseClick');
+    assert.equal(clicks.length, 1, `Expected one click on leaving ${id}`);
+    assert.equal(new URL(clicks[0].url).searchParams.get('id'), id);
   }
   page.off('response', captureFont);
   console.log('OK Browser: clicks on all five offline articles keep the sandbox and document intact');
@@ -526,4 +531,12 @@ async function checkOfflineLink(id) {
   await settled();
   assert.equal(await iframe.evaluate(frame => frame.contentDocument.URL), target.url);
   assert.equal(new URL(page.url()).searchParams.get('id'), id);
+
+  const scroll = page.waitForRequest(request => {
+    if (!request.url().endsWith('/v1/scrollactions') || request.method() !== 'POST') return false;
+    const event = request.postDataJSON();
+    return event.source === 'Page' && event.url === `/page?id=${id}` && event.y_scr === 300;
+  }, { timeout: 5000 });
+  await iframe.evaluate(frame => frame.contentWindow.scrollTo({ left: 0, top: 300, behavior: 'instant' }));
+  assert.equal((await scroll).postDataJSON().x_scr, 0);
 }
