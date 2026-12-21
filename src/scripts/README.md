@@ -174,7 +174,15 @@ parsers con su dependencia de `body-parser`. Se retiró la copia directa
 1.20.1. La [prueba de cuerpos HTTP](../tests/regression/README.md#cuerpos-http-en-entorno-aislado)
 requiere una base desechable.
 
-## Actualización acotada de Express 4.22.2
+## Parche de Express 4.22.3
+
+El [parche de Express 4.22.3](https://github.com/expressjs/express/releases/tag/v4.22.3)
+permite compartir `qs` 6.16.3 entre Express y su `body-parser` 1.20.9.
+`path-to-regexp` ya estaba en 0.1.13. La copia de `qs` 6.5.3 sigue en la
+cadena independiente de `solr-client` y `request`. Para comprobar el árbol
+instalado, ejecutar `npm ls express body-parser qs --all` desde `src/`.
+
+## Historial de la actualización a Express 4.22.2
 
 En ese paso se fijó Express a `4.22.2`. Se conservaron los rangos originales y las versiones
 resueltas de todas las demás dependencias directas, incluido `body-parser` 1.20.1.
