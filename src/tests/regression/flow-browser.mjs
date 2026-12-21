@@ -67,6 +67,9 @@ await context.route('**/v1/**', async route => {
   return route.continue();
 });
 await context.addInitScript(({ flow }) => {
+  // Wrapping addEventListener inside the sandbox would run the test's
+  // callbacks in the article's blocked script context instead of the SPA.
+  if (window !== window.top) return;
   if (!localStorage.getItem('flow-regression-seeded')) {
     const user = { username: 'flow-browser-fixture', roles: ['ROLE_USER'] };
     localStorage.setItem('leticia-user', JSON.stringify(user));
