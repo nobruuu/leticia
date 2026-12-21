@@ -127,15 +127,26 @@ export async function runUserFlow(browser, base, flow, tasks) {
       await page.locator(`#input-${id} input[type=radio]`).first().check({ force: true });
     }
     await page.locator('#input-age').fill('25'); await page.locator('#input-education').selectOption('Undergraduate');
+    await chooseSelect('input-country', 'Argentina');
+    await page.locator('#input-region').fill('Buenos Aires');
+    await page.locator('#input-city').fill('La Plata');
     await chooseSelect('input-country', 'Chile');
-    await page.locator('#input-region input.vs__search').click(); await page.locator('#input-region [role=option]').first().click();
-    await page.locator('#input-city input.vs__search').click(); await page.locator('#input-city [role=option]').first().click();
+    const missingSelection = id => page.locator(`#${id} input.vs__search`).evaluate(el => el.validity.valueMissing);
+    assert.equal(await missingSelection('input-region'), true);
+    assert.equal(await missingSelection('input-city'), true);
+    await chooseSelect('input-region', 'Antofagasta');
+    await chooseSelect('input-city', 'Calama');
+    await chooseSelect('input-region', 'Atacama');
+    assert.equal(await missingSelection('input-city'), true);
+    await chooseSelect('input-city', 'Caldera');
     assert.equal(await page.locator('form').evaluate(el => el.checkValidity()), true);
     await capture('demographic');
     await page.locator('button[type=submit]').click(); await expectPath('/instructions');
     assert.equal(postCount('/v1/demographic'), 1);
     const demographic = writes.find(w => w.path === '/v1/demographic').body;
     assert.equal(demographic.answers.find(a => a.question === 'country').answer, 'Chile');
+    assert.equal(demographic.answers.find(a => a.question === 'region').answer, 'Atacama');
+    assert.equal(demographic.answers.find(a => a.question === 'city').answer, 'Caldera');
     await page.locator('#leticia-content .btn-success').click(); await expectPath('/ready');
     let current = await state(); const order = current.tasks.map(t => t.searchTaskId);
     assert.deepEqual(order, assigned.map(t => t.searchTaskId)); assert.equal(current.stageIndex, 0); assert.equal(current.flowIndex, 3);

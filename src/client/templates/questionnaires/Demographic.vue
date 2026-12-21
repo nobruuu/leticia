@@ -485,12 +485,19 @@ export default {
       return this.$store.state.auth.user;
     },
     citiesSelection() {
-      if (this.form.region) {
-        return this.allCities.find((r) => r.region === this.form.region).cities.map((c) => { return { value: c, text: c } });
-      }
-      else {
-        return [];
-      }
+      const region = this.allCities.find(r => r.region === this.form.region);
+      return (region?.cities ?? []).map(city => ({ value: city, text: city }));
+    }
+  },
+
+  watch: {
+    'form.country'() {
+      this.form.region = null;
+      this.form.city = null;
+    },
+    'form.region'() {
+      // Only Chile has a city list tied to the selected region.
+      if (this.form.country === 'Chile') this.form.city = null;
     }
   },
 
