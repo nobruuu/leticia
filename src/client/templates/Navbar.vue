@@ -106,7 +106,6 @@ export default {
   data() {
     return {
       timer: null,
-      showEndSearch: false,
       showBookmarkButtons: false,
       showCurrentTask: false,
       currentDocument: null,
@@ -133,6 +132,9 @@ export default {
         return false;
       }
     },
+    showEndSearch() {
+      return this.showCurrentTask && this.bmService.fetchMinBookmarks(this.bookmarks);
+    },
     currentTimer() {
       if (Number.isInteger(this.$store.state.timerTime) && this.$store.state.timerTime >= 0) {
         return toHHMMSS(this.$store.state.timerTime);
@@ -158,7 +160,7 @@ export default {
   created() {
     EventBus.$on('leticia-timer-create', (data) => {
       if (this.timer) this.timer.stop();
-      this.timer = new Timer(data.totalTime);
+      this.timer = new Timer(data.totalTime, data.duration);
       this.timer.start();
     });
 
@@ -203,9 +205,6 @@ export default {
       //this.$store.dispatch('eraseAll');
       this.$router.replace('/');
     },
-    setSearchTaskReady(status) {
-      this.showEndSearch = status;
-    },
     bookmark(evt) {
       let bmDoc = {
         username: this.currentUser.username,
@@ -217,7 +216,6 @@ export default {
       };
 
       this.bmService.bookmark(bmDoc);
-      this.showEndSearch = this.bmService.fetchMinBookmarks(this.bookmarks);
 
       this.sender.sendBookmark(bmDoc)
         .then((res) => {})
@@ -237,7 +235,6 @@ export default {
       };
 
       this.bmService.unbookmark(bmDoc);
-      this.showEndSearch = this.bmService.fetchMinBookmarks(this.bookmarks);
       
       this.sender.sendBookmark(bmDoc)
         .then((res) => {})
@@ -262,7 +259,6 @@ export default {
       this.sender.sendGenericAction(message)
         .then(res => {
           console.log(res.data);
-          this.setSearchTaskReady(false);
           this.bmService.resetBookmarkList();
           EventBus.$emit('leticia-next-challenge');
         })

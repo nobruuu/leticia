@@ -57,6 +57,9 @@ const mocks = {
 async function component(name) {
   const filename = resolve('client/templates', name + '.vue');
   const source = (await readFile(filename, 'utf8')).match(/<script>([\s\S]*?)<\/script>/)[1];
+  return (await loadModule(filename, source)).default;
+}
+async function loadModule(filename, source) {
   const module = new SourceTextModule(source, { identifier: filename });
   await module.link(async specifier => {
     const key = specifier.split('/').pop().replace(/\.js$/, '');
@@ -66,8 +69,11 @@ async function component(name) {
     throw new Error(`Unmocked import ${specifier} in ${dirname(filename)}`);
   });
   await module.evaluate();
-  return module.namespace.default;
+  return module.namespace;
 }
+const progressFile = resolve('client/modules/challengeProgress.js');
+const progress = await loadModule(progressFile, await readFile(progressFile, 'utf8'));
+mocks.challengeProgress = progress;
 // Mount actual Options API instances in Vue 3 without a browser or DOM mocks.
 const renderer = createRenderer({
   createElement: () => ({ children: [] }),
@@ -167,6 +173,55 @@ await check('Coordinator: reentry replaces only previous handler, pending advanc
   EventBus.$off('leticia-next-challenge', other);
 });
 
+await check('Direct reload restores only the assigned stage without a write or shuffle', async () => {
+  const s = store(), timers = [], writes = [], paths = [];
+  const router = { replace: route => paths.push(route.path) };
+  s.state.sessionFlow.stages[0].timeLimit = 30;
+  Object.assign(s.state, {
+    tasks: [{ searchTaskId: 'task02' }], stageIndex: 0, timerTime: 1768,
+    timerDuration: 1800000, timerStatus: 'running'
+  });
+  s.state.stages = progress.buildStages(s.getters);
+  const ready = s.state.stages[0];
+  const onTimer = data => timers.push(data);
+  EventBus.$on('leticia-timer-create', onTimer);
+  get = async () => assert.fail('Reload must not fetch tasks');
+  post = async (_, data) => writes.push(data.state.stageIndex);
+  try {
+    for (const path of ['/user-hub', '/end', '/page', '/search']) {
+      progress.restoreChallenge(s, router, { path, query: ready.query });
+    }
+    progress.restoreChallenge(s, router, { ...ready, query: { task: 'task01' } });
+    const expected = s.state.stages;
+    s.state.stages = [ready];
+    progress.restoreChallenge(s, router, ready);
+    s.state.stages = expected;
+    for (const time of [null, -1, 1800000]) {
+      s.state.timerTime = time;
+      progress.restoreChallenge(s, router, ready);
+    }
+    s.state.timerTime = 1768;
+    s.state.timerStatus = 'stopped';
+    progress.restoreChallenge(s, router, ready);
+    s.state.timerStatus = 'running';
+    s.state.sessionFlow.stages[0].timeLimit = -1;
+    progress.restoreChallenge(s, router, ready);
+    s.state.sessionFlow.stages[0].timeLimit = 30;
+    assert.equal(timers.length, 0);
+    progress.restoreChallenge(s, router, ready);
+    assert.deepEqual(timers, [{ totalTime: 1768, duration: 1800000 }]);
+    assert.deepEqual(writes, []);
+    EventBus.$emit('leticia-next-challenge');
+    EventBus.$emit('leticia-next-challenge');
+    await tick();
+    assert.deepEqual(writes, [1]);
+    assert.deepEqual(paths, ['/search']);
+  } finally {
+    EventBus.$off('leticia-timer-create', onTimer);
+    await coordinator.stopChallengeCoordinator();
+  }
+});
+
 const Challenge = await component('Challenge');
 await check('Initial assignment persists stageIndex 0/tasks/stages/flow before navigation', async () => {
   const s = store(), saved = deferred(), navigation = [];
@@ -190,7 +245,7 @@ await check('Restore/reentry preserves index 0, task order and session flow with
   s.state.tasks = [{ searchTaskId: 'task02' }, { searchTaskId: 'task01' }]; s.state.stageIndex = 0;
   post = async () => ({ data: {} }); get = async () => assert.fail('Restore must not fetch flow/tasks');
   let vm = instance(Challenge, s, { replace: async r => navigation.push(clone(r)) });
-  vm.sessionFlow = s.state.sessionFlow; vm.createStages();
+  s.state.stages = progress.buildStages(s.getters);
   const expected = clone(s.state.stages);
   for (let i = 0; i < 3; i++) {
     await Challenge.mounted.call(vm); destroy(vm);
@@ -221,7 +276,7 @@ await check('Snapshots: slow internal write settles before global write; latest 
   const s = store(), wait = deferred(), writes = [], navigation = [];
   s.state.tasks = [{ searchTaskId: 'task01' }]; s.state.stageIndex = 0;
   const vm = instance(Challenge, s, { replace: async r => navigation.push(r) });
-  vm.sessionFlow = s.state.sessionFlow; vm.createStages();
+  s.state.stages = progress.buildStages(s.getters);
   const App = await component('App'); instance(App, s, { replace: async r => navigation.push(r) });
   let persisted;
   post = async (_, data) => {
@@ -241,7 +296,7 @@ await check('Snapshots: slow internal write settles before global write; latest 
 await check('Failed snapshot blocks navigation and restores previous stage index', async () => {
   const s = store(); s.state.stageIndex = 0; s.state.tasks = [{ searchTaskId: 'task01' }];
   const vm = instance(Challenge, s, { replace: () => assert.fail('Failed save navigated') });
-  vm.sessionFlow = flow; vm.createStages();
+  s.state.stages = progress.buildStages(s.getters);
   post = async () => { throw new Error('Expected failed write'); };
   EventBus.$emit('leticia-next-challenge'); await tick(); await coordinator.stopChallengeCoordinator();
   assert.equal(s.state.stageIndex, 0); destroy(vm);

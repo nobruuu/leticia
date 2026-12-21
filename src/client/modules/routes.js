@@ -1,9 +1,10 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router';
 import Axios from 'axios';
 
 import * as Constants from '../services/Constants';
 import EventBus from './eventBus';
 import { store } from './store';
+import { restoreChallenge } from './challengeProgress';
 import { isEmptyObject, parseCircularObject } from '../services/Utils';
 import ActionSender from '../services/ActionSender';
 
@@ -394,6 +395,9 @@ router.afterEach((to, from, failure) => {
   const loggedIn = localStorage.getItem('leticia-user');
 
   if (loggedIn) {
+    if (from === START_LOCATION && to.meta.auth && store.state.auth.status.loggedIn) {
+      restoreChallenge(store, router, to);
+    }
     // Log only confirmed navigation: redirects/aborted guards must not add exits.
     const exitSender = new ActionSender('Router');
     exitSender.sendVisitedPage({ path: from.path, fullPath: from.fullPath }, false)

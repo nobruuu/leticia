@@ -39,6 +39,8 @@ export async function runUserFlow(browser, base, flow, tasks) {
     return route.fulfill({ json: { message: 'User-flow fixture accepted', status: 'OK' } });
   });
   await context.addInitScript(() => {
+    // Record what the new document actually found on disk, before Vue mounts.
+    window.savedSeconds = JSON.parse(localStorage.getItem('leticia-vuex') || 'null')?.timerTime;
     const active = new Map(), peaks = { timer: 0, buffer: 0 }, start = window.setInterval, stop = window.clearInterval;
     window.setInterval = (fn, ms, ...args) => {
       const id = start(fn, ms, ...args); active.set(id, ms);
@@ -57,6 +59,32 @@ export async function runUserFlow(browser, base, flow, tasks) {
   const capture = name => process.env.FLOW_TEST_ARTIFACT_DIR
     ? page.screenshot({ path: `${process.env.FLOW_TEST_ARTIFACT_DIR}/${name}.png`, fullPage: true })
     : Promise.resolve();
+  async function reloadTimedStage(path) {
+    const before = await state();
+    const snapshots = postCount('/v1/userdata/' + user.username);
+    await page.reload();
+    await expectPath(path);
+    await page.locator('#leticia-content').waitFor();
+    const saved = await page.evaluate(() => window.savedSeconds);
+    assert(saved > 0 && saved <= before.timerTime);
+    await page.waitForFunction(seconds => {
+      const s = window.flowTestRuntime.globals().$store.state;
+      return s.timerStatus === 'running' && s.timerTime < seconds;
+    }, saved, { timeout: 5000 });
+    const after = await state();
+    assert(after.timerTime >= saved - 3, 'Clock advanced too fast');
+    assert.equal(after.timerDuration, before.timerDuration);
+    // An empty login snapshot omits these keys. Vuex supplies defaults on reload.
+    assert.deepEqual(after.bookmarkList, before.bookmarkList ?? []);
+    assert.deepEqual(after.currentTask, before.currentTask ?? null);
+    for (const key of ['flowIndex', 'stageIndex', 'tasks', 'stages']) {
+      assert.deepEqual(after[key], before[key], key);
+    }
+    assert.equal(await page.evaluate(() => window.flowUserIntervals().filter(ms => ms === 1000).length), 1);
+    assert.equal(shuffles, 1);
+    assert.equal(postCount('/v1/userdata/' + user.username), snapshots);
+    console.log(`OK Reload ${path}: ${saved} -> ${after.timerTime}s, one clock and unchanged assignment`);
+  }
   async function chooseSelect(id, text) {
     const input = page.locator(`#${id} input.vs__search`);
     await input.fill(text); await page.locator(`#${id} [role="option"]`).filter({ hasText: text }).first().click();
@@ -114,8 +142,8 @@ export async function runUserFlow(browser, base, flow, tasks) {
     assert.equal(current.sessionFlow.sessionFlowId, flow.sessionFlowId); assert.equal(shuffles, 1);
     assert.deepEqual(persisted.state.stages, current.stages); assert.equal(persisted.state.stageIndex, 0);
     console.log('OK User flow: consent, demographic controls, instructions, initial assignment and persisted stage zero');
-    await page.reload(); await expectPath('/ready');
-    await navigate('/user-hub'); await page.locator('#leticia-content .btn-success').click(); await expectPath('/ready');
+    const readyState = current;
+    await reloadTimedStage('/ready');
     current = await state(); assert.deepEqual(current.tasks.map(t => t.searchTaskId), order); assert.equal(shuffles, 1);
     const intervals = await page.evaluate(() => window.flowUserIntervals());
     assert.equal(intervals.filter(ms => ms === 1000).length, 1);
@@ -130,6 +158,10 @@ export async function runUserFlow(browser, base, flow, tasks) {
       await page.locator('#query-box').press('Enter'); await page.locator('.result-title').first().waitFor();
       assert.equal(new URL(page.url()).searchParams.get('q'), 'javascript');
       assert.equal(await page.locator('.result-title').count(), 5);
+      if (taskIndex === 0) {
+        await reloadTimedStage('/search');
+        await page.locator('.result-title').first().waitFor();
+      }
       // Open actual BootstrapVue modal and close it with its real OK control.
       await capture(`search-${taskIndex + 1}`);
       await page.getByRole('button', { name: 'Current task', exact: true }).click();
@@ -155,11 +187,16 @@ export async function runUserFlow(browser, base, flow, tasks) {
         let resumedToSearch = false;
         if (taskIndex === 0 && docIndex === 0) {
           const bookmarked = (await state()).bookmarkList;
-          await page.reload(); await page.locator('#page-iframe').waitFor();
+          await reloadTimedStage('/page'); await page.locator('#page-iframe').waitFor();
           assert.deepEqual((await state()).bookmarkList, bookmarked);
           assert.equal((await state()).lastVisitedDoc.docId_s, id);
           const remaining = (await state()).timerTime;
-          await navigate('/user-hub'); await page.locator('#leticia-content .btn-success').click(); await expectPath('/search');
+          await navigate('/user-hub');
+          const paused = await state();
+          assert.equal(paused.timerStatus, 'paused');
+          await page.waitForTimeout(1100);
+          assert.equal((await state()).timerTime, paused.timerTime);
+          await page.locator('#leticia-content .btn-success').click(); await expectPath('/search');
           assert.equal(shuffles, 1); assert.deepEqual((await state()).tasks.map(t => t.searchTaskId), order);
           assert.deepEqual((await state()).bookmarkList, bookmarked);
           assert((await state()).timerTime <= remaining && (await state()).timerTime > remaining - 5);
@@ -174,6 +211,10 @@ export async function runUserFlow(browser, base, flow, tasks) {
         }
       }
       assert.equal((await state()).bookmarkList.length, 3);
+      if (taskIndex === 1) {
+        await reloadTimedStage('/page');
+        assert.equal(await page.getByRole('button', { name: 'Finish search', exact: true }).count(), 1);
+      }
       await page.getByRole('button', { name: 'Finish search', exact: true }).click(); await expectPath('/nasa-tlx');
       assert.equal((await state()).bookmarkList.length, 0); await answerForm('#nasa-tlx', 6); await expectPath('/taskform');
       assert.equal(new URL(page.url()).searchParams.get('form'), 'posttask');
@@ -207,6 +248,22 @@ export async function runUserFlow(browser, base, flow, tasks) {
     assertResourceErrors(resourceErrors);
     assert.equal(errors.length, 0, [...new Set(errors.map(e => e.split('\n')[0]))].join('; ')); assert.deepEqual(dialogs, []);
     console.log(`OK Full user flow: two tasks, six answer payloads, final state/timer cleanup, ${writes.length} intercepted POSTs, no server writes`);
+    // A short, local-only clock exercises expiry without changing the study limit.
+    await page.evaluate(snapshot => {
+      localStorage.setItem('leticia-vuex', JSON.stringify({ ...snapshot, timerTime: 2 }));
+    }, readyState);
+    const previousWrites = postCount('/v1/userdata/' + user.username);
+    await page.goto(base + '/ready?task=' + order[0]);
+    await page.waitForURL('**/end', { timeout: 7000 });
+    assert.equal(dialogs.length, 1);
+    assert.equal(writes.filter(w => w.body.type === 'TimeoutTriggered').length, 1);
+    assert.equal(postCount('/v1/userdata/' + user.username), previousWrites + 1);
+    assert.equal(persisted.state.flowIndex, 4);
+    assert.equal(persisted.state.timerTime, null);
+    assert.equal(shuffles, 1);
+    assert.equal(await page.evaluate(() => window.flowUserIntervals().includes(1000)), false);
+    assert.equal(errors.length, 0);
+    console.log('OK Reload: one timeout event, one final snapshot, no remaining clock');
     console.log('User-flow resource console messages:', JSON.stringify([...new Set(resourceErrors)]));
     console.log('User-flow warnings:', JSON.stringify([...new Set(warnings)]));
   } finally {

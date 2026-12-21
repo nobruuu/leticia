@@ -6,7 +6,7 @@ import EventBus from '../modules/eventBus';
 const UPDATE_INTERVAL = 1000;
 
 class TimerService {
-  constructor(totalTimeSec) {
+  constructor(totalTimeSec, durationMs) {
     this.timer = new TinyTimer({ interval: UPDATE_INTERVAL, stopwatch: false });
     this.duration = totalTimeSec * UPDATE_INTERVAL;
 
@@ -14,8 +14,9 @@ class TimerService {
     this.timer.on('done', () => this.timeoutCallback());
     this.timer.on('statusChanged', (status) => this.statusChangedCallback(status));
 
-    store.commit({ type: 'setTimerTime', time: this.duration });
-    store.commit({ type: 'setTimerDuration', time: this.duration });
+    // Vuex stores remaining seconds separately from the original duration in ms.
+    store.commit({ type: 'setTimerTime', time: totalTimeSec });
+    store.commit({ type: 'setTimerDuration', time: durationMs ?? this.duration });
   }
 
   start() {

@@ -212,6 +212,14 @@ El desmontaje de Challenge no lo elimina. La inicialización también cuenta com
 pendiente. Los eventos del bus siguen siendo síncronos; los avances esperan su
 snapshot antes de navegar y descartan dobles emisiones mientras están pendientes.
 
+Al recargar una etapa del desafío genérico, Vuex restaura los datos. En la primera
+navegación confirmada, `challengeProgress.js` comprueba la asignación y la ruta
+antes de volver a conectar el avance y el temporizador. Esta restauración local
+no solicita tareas ni guarda progreso. La cuenta sigue desde los segundos
+guardados en el navegador, sin descontar el tiempo que estuvo cerrada la página.
+El panel pausa el reloj. Un nuevo inicio de sesión usa el último estado del
+servidor, que puede tener más tiempo porque no se guarda cada segundo en MongoDB.
+
 Autenticación conserva el flow persistido válido. Una asignación sin flow válido
 se rechaza durante login; un snapshot genérico cuyas etapas/índices no coinciden
 con el flow se detiene con el aviso de carga existente. No se transforma ni
@@ -244,7 +252,11 @@ modal, documentos, bookmark/unbookmark, NASA-TLX/posttask), hasta End. La identi
 de login y cookies es ficticia; no certifica autenticación remota ni escribe en Mongo.
 Comprueba las seis respuestas y score interceptados, estructura/URLs de Actions,
 bookmarks, snapshots finales y un máximo de un timer/buffer activo, con cleanup al
-terminar. Recarga un documento, restaura bookmarks/timer y reanuda sin reasignación.
+terminar. Recarga Ready, búsqueda y visor, y comprueba que los segundos bajen
+antes de volver al panel. Verifica la pausa en el panel, el avance directo desde
+Ready y el cierre de búsqueda al recargar con tres favoritos. Una copia local
+del estado con dos segundos restantes comprueba un único vencimiento y guardado
+final sin modificar el límite del estudio.
 
 La prueba verifica la validación HTML de los campos reales de Login. Un correo
 inválido debe bloquear el envío. Con datos válidos comprueba una única solicitud

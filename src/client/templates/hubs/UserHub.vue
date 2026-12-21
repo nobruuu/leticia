@@ -76,10 +76,10 @@ export default {
           let nextFlowParams = this.$store.getters.sessionFlow.stages[this.$store.getters.flowIndex].params;
           let nextFlowTimeLimit = this.$store.getters.sessionFlow.stages[this.$store.getters.flowIndex].timeLimit;
 
-          const timerTime = this.$store.state.timerTime;
+          const { timerTime, timerDuration } = this.$store.state;
           await this.saveUserData();
           if (nextFlowTimeLimit > 0) {
-            EventBus.$emit('leticia-timer-create', { totalTime: timerTime });
+            EventBus.$emit('leticia-timer-create', { totalTime: timerTime, duration: timerDuration });
           }
           await this.$router.replace({ path: nextFlowStage });
         }
