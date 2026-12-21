@@ -122,14 +122,11 @@ export default {
           answers: answers
         }
 
-        console.log('Form Answer', response);
-
         Axios.post(`${Constants.backendApiUrl}/answers`, response)
           .then((res) => {
             EventBus.$emit('leticia-next-stage');
           })
-          .catch((err) => {
-            console.error(err);
+          .catch(() => {
             alert('An error ocurred while submitting the answers [Code 469]');
           });
       }

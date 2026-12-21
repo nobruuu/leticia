@@ -150,12 +150,10 @@ export default {
       let response = deepCopy(this.response);
 
       this.sender.sendTypingTestResponses(response)
-        .then(res => {
-          console.log(res.data);
+        .then(() => {
           EventBus.$emit('leticia-next-stage');
         })
-        .catch(err => {
-          console.error(err);
+        .catch(() => {
           alert('An error ocurred while submitting the answers [Code 471]');
         });
     },
@@ -163,15 +161,13 @@ export default {
       let act = this.actionHandler.focus(evt);
 
       this.sender.sendGenericAction(act)
-        .then(res => console.log(res.data))
-        .catch(err => console.error(err));
+        .catch(() => console.error('Failed to save typing test activity'));
     },
     blur(evt) {
       let act = this.actionHandler.blur(evt);
 
       this.sender.sendGenericAction(act)
-        .then(res => console.log(res.data))
-        .catch(err => console.error(err));
+        .catch(() => console.error('Failed to save typing test activity'));
     },
     keydown(evt) {
       let ks = this.ksHandler.keydown(evt);
@@ -187,8 +183,7 @@ export default {
         let buffer = deepCopy(this.keystrokeBuffer);
 
         this.sender.sendKeystrokeBuffer(buffer)
-          .then(res => console.log(res.data))
-          .catch(err => console.error(err));
+          .catch(() => console.error('Failed to save typing test activity'));
         
         this.keystrokeBuffer.length = 0;
 

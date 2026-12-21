@@ -516,8 +516,6 @@ export default {
           answers: answers
         }
 
-        console.log('Demographic Answer', response);
-
         Axios.post(`${Constants.backendApiUrl}/demographic`, response)
           .then((res) => {
             // dgacitua: https://stackoverflow.com/a/57183854
@@ -525,8 +523,7 @@ export default {
 
             EventBus.$emit('leticia-next-stage');
           })
-          .catch((err) => {
-            console.error(err);
+          .catch(() => {
             alert('An error ocurred while submitting the answers [Code 467]');
           });
       }

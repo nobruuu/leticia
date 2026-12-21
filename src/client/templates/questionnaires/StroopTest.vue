@@ -193,8 +193,6 @@ export default {
         clientTimestamp: this.initTime
       };
 
-      console.log('StroopResponse', response, answerTime, isCorrectAnswer, stroopRes);
-
       this.answers.push(stroopRes);
       this.displayNextElement();
     },
@@ -260,14 +258,11 @@ export default {
           answers: deepCopy(getVueArray(this.answers))
         }
 
-        console.log('StroopResponses', response);
-
         Axios.post(`${Constants.backendApiUrl}/answers`, response)
           .then((res) => {
             EventBus.$emit('leticia-next-challenge');
           })
-          .catch((err) => {
-            console.error(err);
+          .catch(() => {
             alert('An error ocurred while submitting the answers [Code 477]');
           });
       }

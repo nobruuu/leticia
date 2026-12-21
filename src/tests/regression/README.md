@@ -6,6 +6,30 @@ no construyen artefactos y no ejecutan loaders. `npm test` requiere la
 aplicación y el corpus de regresión. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
+## Borrado de tareas y alta manual
+
+Desde `src/`, estas pruebas ejecutan los manejadores con modelos simulados.
+No abren conexiones, crean cuentas reales ni borran tareas del servidor.
+
+```bash
+node --experimental-vm-modules tests/regression/task-delete.mjs
+node --experimental-vm-modules tests/regression/signup-email.mjs
+```
+
+La primera comprueba que borrar B conserva A y que un ID inexistente no
+elimina nada. La segunda cubre el alta manual, un correo repetido con la
+misma clave y con otra, una credencial exclusiva de proveedor y un fallo
+de consulta. En una base aislada, contrastar también los recuentos de
+`users`, `credentials` y `userdata` antes y después de cada rechazo.
+
+## Respuestas de cuestionarios
+
+`npm run test:flow` comprueba que cada envío de los siete componentes
+probados sale una sola vez y que la consola permanece en silencio tanto
+al resolver como al rechazar la petición simulada. El recorrido de Chromium
+prueba además el paso desde una región de texto libre a Chile, el cambio
+de región dentro de Chile y los valores del único envío demográfico.
+
 ## Smoke de sólo lectura
 
 ```bash

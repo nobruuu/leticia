@@ -50,7 +50,13 @@ const mocks = {
   'bootstrap-vue-next/components/BNavbar': { BNavbar: {}, BNavbarBrand: {}, BNavbarNav: {} },
   'bootstrap-vue-next/components/BProgress': { BProgress: {}, BProgressBar: {} },
   Constants: constants, eventBus: { default: EventBus }, challengeCoordinator: coordinator,
-  Utils: { deepCopy: clone, getObjectFromArray: (a, k, v) => a.find(x => x[k] === v), isEmptyArray: a => !a?.length, isArray: Array.isArray, toHHMMSS: String, getNestedValue: (o, k) => lodash.get(o, k) },
+  'bootstrap-vue-next/components/BFormRadio': { BFormRadioGroup: {} },
+  'bootstrap-vue-next/components/BFormSelect': { BFormSelect: {} },
+  'bootstrap-vue-next/components/BFormGroup': { BFormGroup: {} },
+  'countries.json': { default: [] }, 'cities-CL.json': { default: [] },
+  'typingTestSamples.json': { default: [] }, mark: { default: class {} }, 'string-similarity': { default: {} },
+  Utils: { getVueArray: clone, getVueObject: clone, findNextWordPosition: null, getWordBoundsAtPosition: null,
+    deepCopy: clone, getObjectFromArray: (a, k, v) => a.find(x => x[k] === v), isEmptyArray: a => !a?.length, isArray: Array.isArray, toHHMMSS: String, getNestedValue: (o, k) => lodash.get(o, k) },
   ActionSender: { default: Sender }, Timer: { default: FakeTimer },
   ActionHandler: { default: class {} }, KeystrokeHandler: { default: class {} },
   Bookmark: { default: class {} }, MouseHandler: { default: class {} }, ScrollHandler: { default: class {} }
@@ -146,6 +152,53 @@ for (const name of ['Login', 'Register']) {
       } finally {
         for (const fn of logs) fn.mock.restore();
         destroy(vm);
+      }
+    }
+  });
+}
+
+// Exercise the real submission methods. Both Axios errors and successful action
+// responses may contain the entire original payload.
+for (const [name, submit, endpoint] of [
+  ['questionnaires/Demographic', 'submitDemographic', '/v1/demographic'],
+  ['questionnaires/ExitSurvey', 'onSubmit', '/v1/answers'],
+  ['questionnaires/TaskLoadIndex', 'onSubmit', '/v1/answers'],
+  ['questionnaires/StroopTest', 'submitAnswers', '/v1/answers'],
+  ['questionnaires/TypingTest', 'onSubmit', '/v1/actions'],
+  ['queryPlanning/TaskForm', 'onSubmit', '/v1/answers'],
+  ['search/TaskForm', 'onSubmit', '/v1/answers']
+]) {
+  await check(name + ': sends answers once without logging them on success or failure', async () => {
+    const { methods } = await component(name);
+    for (const reject of [false, true]) {
+      const calls = [], previousPost = post, alertCount = alerts.length;
+      post = async (url, data) => {
+        calls.push([url, data]);
+        if (reject) throw Object.assign(new Error('Rejected'), { config: { data } });
+        return { data: { message: data } };
+      };
+      const vm = {
+        loggedIn: true, currentUser: { username: 'fixture' }, formId: 'pretask',
+        $route: { query: { task: 'task01', form: 'pretask' } },
+        form: { age: 25 }, questions: [{ questionId: 'q', answer: 3 }],
+        response: ['fixture'], sender: { sendTypingTestResponses: data => post('/v1/actions', data) },
+        answers: [], colorRef: ['red'], lastTextIdx: 0, lastColorIdx: 0, initTime: Date.now(), displayNextElement() {}
+      };
+      const logs = ['log', 'error', 'warn', 'info', 'debug'].map(level => mock.method(console, level, () => {}));
+      try {
+        if (methods.selectAnswer) methods.selectAnswer.call(vm, {}, 'Match');
+        methods[submit].call(vm, { preventDefault() {} });
+        await tick();
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0][0], endpoint);
+        const data = calls[0][1];
+        assert.equal((data.answers ?? data).length, 1);
+        assert.equal(alerts.length - alertCount, Number(reject));
+        assert(logs.every(fn => fn.mock.callCount() === 0), name + ' must keep answers out of the console');
+      } finally {
+        for (const fn of logs) fn.mock.restore();
+        post = previousPost;
+        alerts.length = alertCount;
       }
     }
   });
