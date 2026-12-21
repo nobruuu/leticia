@@ -410,7 +410,7 @@ curl -X 'POST' \
   -d '{
   "sessionFlowId": "flow1",
   "flowName": "Standard Challenge",
-  "instructions": "In this challenge you will be presented with 3 search tasks, you must create at least 3 search queries for each one (in English), like you were entering them in a web search engine. You have 30 minutes to complete all search tasks.",
+  "instructions": "In this challenge you will be presented with up to 3 search tasks, you must create at least 3 search queries for each one (in English), like you were entering them in a web search engine. You have 30 minutes to complete all search tasks.",
   "minDocs": 3,
   "stages": [
     { "path": "/consent", "timeLimit": -1 },
