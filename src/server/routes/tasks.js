@@ -166,7 +166,7 @@ const getShuffledTasks = async (request, response, next) => {
 const deleteSearchTask = async (request, response, next) => {
   try {
     const { id } = request.params;
-    const res = await SearchTask.deleteOne({ sessionFlowId: id });
+    const res = await SearchTask.deleteOne({ searchTaskId: id });
 
     response.status(200).send(res);
   }
