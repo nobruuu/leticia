@@ -23,7 +23,7 @@ Now you can test the platform on `localhost:3000` in a web browser. You can acce
 
 LETICIA is designed to run on GNU/Linux distributions. Previous versions were tested on Ubuntu Server 20.04 LTS. The required software dependencies are listed as follows:
 
-- Node.js `>=24.22.3 <25` (tested with Node.js 24.22.3 and npm 11.19.1 in Docker)
+- Node.js `>=24.22.3 <25` (tested with Node.js 24.24.0 and npm 11.21.3 in Docker)
 - MongoDB (tested on version 5.0)
 - Solr (tested on version 8.11.1)
 - Java JDK (tested on OpenJDK 11)
@@ -71,7 +71,7 @@ The following instructions are designed for Ubuntu 20.04 LTS. Adapt them if you 
 
 #### Node.js
 
-Install Node.js 24.22.3 for your platform. See the [official Node.js downloads](https://nodejs.org/en/download/archive/v24.22.3). Run these commands to check the installed versions:
+Install Node.js 24.24.0 for your platform. See the [official Node.js downloads](https://nodejs.org/en/download/archive/v24.24.0). Run these commands to check the installed versions:
 
 ```
 $ node --version

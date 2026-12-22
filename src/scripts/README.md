@@ -1,15 +1,25 @@
 # Workspace reproducible con Node 24
 
 Este procedimiento usa el checkout seleccionado y el volumen Docker existente
-montado en `/work`. Usa Node 24.22.3 y npm 11.19.1, incluido en sus imágenes.
+montado en `/work`. Usa Node 24.24.0 y npm 11.21.3, incluido en sus imágenes.
 Conserva Mongo, Solr y las versiones del lockfile. Los loaders se ejecutan por separado.
 
 Requisitos: Bash, Git, Python 3 estándar y Docker CLI en el host. Deben existir
-`leticia-webapp`, su volumen y las imágenes locales `node:24.22.3-bookworm` y
-`node:24.22.3-bookworm-slim`. Obtenerlas explícitamente con `docker pull` antes de
+`leticia-webapp`, su volumen y las imágenes locales `node:24.24.0-bookworm` y
+`node:24.24.0-bookworm-slim`. Obtenerlas explícitamente con `docker pull` antes de
 preparar. El builder completo aporta el compilador requerido por `iconv`; la webapp
 usa la imagen slim de la misma versión. Se usan IDs de imagen resueltos y
 `--pull=never`: no se descarga una imagen nueva silenciosamente.
+
+```bash
+docker pull node:24.24.0-bookworm
+docker pull node:24.24.0-bookworm-slim
+```
+
+Al actualizar Node, construir un candidato nuevo y usar `start BUILD_ID`.
+El rango de `engines` expresa compatibilidad general. Este procedimiento verifica
+las versiones exactas de Node y npm de cada compilación. Para volver a una
+compilación anterior hacen falta también sus imágenes y dependencias.
 
 ## Preparar e instalar/construir
 
@@ -31,7 +41,7 @@ El candidato incluye sólo archivos versionados/no ignorados de `src/`: sin
 node_modules, build previo, corpus, archivos dotenv privados ni fuentes de otro
 directorio. Los borrados locales se respetan. Los symlinks fuente se rechazan.
 
-Se ejecuta, con Node 24.22.3 y npm 11.19.1:
+Se ejecuta, con Node 24.24.0 y npm 11.21.3:
 
 ```text
 npm ci --include=dev --no-audit --no-fund
@@ -161,7 +171,7 @@ Opcionales: `LETICIA_CONTAINER`, `LETICIA_BUILDER_IMAGE` y `LETICIA_RUNTIME_IMAG
 Las imágenes deben existir localmente y cumplir las versiones objetivo comprobadas.
 
 El Dockerfile/Compose histórico sigue siendo otro flujo basado en `/app` y
-`npm install`; también referencia Node 24.22.3, pero no se utiliza para este workflow.
+`npm install`; también referencia Node 24.24.0, pero no se utiliza para este workflow.
 La copia histórica hacia `/work`
 no tenía un procedimiento versionado verificable. El flujo anterior se conserva
 como referencia, no como evidencia de este nuevo procedimiento.

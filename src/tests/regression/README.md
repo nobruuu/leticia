@@ -1,6 +1,6 @@
 # Pruebas de regresión
 
-Ejecutar desde `src/` con Node 24.22.3, las dependencias instaladas mediante
+Ejecutar desde `src/` con Node 24.24.0, las dependencias instaladas mediante
 `npm ci` y un entorno de prueba ya disponible. Los scripts no arrancan servicios,
 no construyen artefactos y no ejecutan loaders. `npm test` requiere la
 aplicación y el corpus de regresión. Las pruebas de navegador requieren una

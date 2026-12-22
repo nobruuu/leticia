@@ -6,8 +6,8 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=$(git -C "$script_dir" rev-parse --show-toplevel)
 docker_bin=${DOCKER_BIN:-docker}
 container=${LETICIA_CONTAINER:-leticia-webapp}
-builder_ref=${LETICIA_BUILDER_IMAGE:-node:24.22.3-bookworm}
-runtime_ref=${LETICIA_RUNTIME_IMAGE:-node:24.22.3-bookworm-slim}
+builder_ref=${LETICIA_BUILDER_IMAGE:-node:24.24.0-bookworm}
+runtime_ref=${LETICIA_RUNTIME_IMAGE:-node:24.24.0-bookworm-slim}
 action=${1:-help}
 if (($#)); then shift; fi
 
