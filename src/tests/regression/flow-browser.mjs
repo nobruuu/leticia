@@ -286,6 +286,31 @@ try {
   ]);
   assert.deepEqual(writes.slice(searchStart).filter(w => w.body.type === 'SearchQuery')
     .map(w => w.body.details.query), ['javascript', 'javascript', 'event', special]);
+
+  // Hold a real Axios request in Chromium while a second search supersedes it.
+  let releaseSearch;
+  const held = new Promise(resolve => { releaseSearch = resolve; });
+  await page.route('**/v1/search?**', async route => {
+    await held;
+    await route.fulfill({ json: { result: { numFound: 0, docs: [] } } });
+  }, { times: 1 });
+  const pending = page.waitForRequest('**/v1/search?**');
+  await input.fill('event');
+  await input.press('Enter');
+  const first = await pending;
+  assert.equal(new URL(first.url()).searchParams.get('q'), 'event');
+  const cancelled = page.waitForEvent('requestfailed', request => request === first);
+  try {
+    await input.fill('keydown');
+    await input.press('Enter');
+    await page.locator('#serp-results').waitFor();
+  } finally {
+    releaseSearch();
+  }
+  assert.match((await cancelled).failure().errorText, /ABORTED/);
+  assert.equal(await input.inputValue(), 'keydown');
+  assert.equal(await page.locator('#serp-results').isVisible(), true);
+  console.log('OK Browser: Axios aborts the previous request and keeps the latest results');
   await navigate('/page?id=regression-mismatch');
   console.log('OK Browser: one GET per confirmed search change, one action per submit, correct back/forward');
 

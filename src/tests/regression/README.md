@@ -429,6 +429,9 @@ segunda página y recorrer el historial. Con cinco documentos, la página 2
 real está vacía. En otra prueba se amplía el total para probar los controles
 de ambas vistas. La consulta `C++ & C#` usa una respuesta simulada para
 verificar el texto transmitido al backend sin depender de la sintaxis de Solr.
+Para comprobar la cancelación con Axios, Chromium retiene la petición de
+`event` y envía `keydown` antes de recibir respuesta. La primera debe quedar
+cancelada y los resultados reales de la segunda deben seguir visibles.
 
 El renderer controlado usa módulos experimentales de `node:vm` y la
 interacción completa con controles se comprueba en Chromium. El target legacy
