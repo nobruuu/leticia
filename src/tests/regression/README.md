@@ -322,7 +322,9 @@ de login y cookies es ficticia; no certifica autenticación remota ni escribe en
 Comprueba las seis respuestas y score interceptados, estructura/URLs de Actions,
 bookmarks, snapshots finales y un máximo de un timer/buffer activo, con cleanup al
 terminar. Recarga Ready, búsqueda y visor, y comprueba que los segundos bajen
-antes de volver al panel. Verifica la pausa en el panel, el avance directo desde
+antes de volver al panel. Compara los segundos descontados con el tiempo real
+desde el inicio del reloj en cada recarga, incluida la espera del documento
+en el visor. Verifica la pausa en el panel, el avance directo desde
 Ready y el cierre de búsqueda al recargar con tres favoritos. Una copia local
 del estado con dos segundos restantes comprueba un único vencimiento y guardado
 final sin modificar el límite del estudio.

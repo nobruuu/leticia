@@ -44,6 +44,7 @@ export async function runUserFlow(browser, base, flow, tasks) {
     const active = new Map(), peaks = { timer: 0, buffer: 0 }, start = window.setInterval, stop = window.clearInterval;
     window.setInterval = (fn, ms, ...args) => {
       const id = start(fn, ms, ...args); active.set(id, ms);
+      if (ms === 1000) window.flowClockStartedAt ??= performance.now();
       peaks.timer = Math.max(peaks.timer, [...active.values()].filter(value => value === 1000).length);
       peaks.buffer = Math.max(peaks.buffer, [...active.values()].filter(value => value === 15000).length);
       return id;
@@ -71,8 +72,13 @@ export async function runUserFlow(browser, base, flow, tasks) {
       const s = window.flowTestRuntime.globals().$store.state;
       return s.timerStatus === 'running' && s.timerTime < seconds;
     }, saved, { timeout: 5000 });
-    const after = await state();
-    assert(after.timerTime >= saved - 3, 'Clock advanced too fast');
+    // The document iframe can keep page.reload() waiting while the clock runs.
+    const { after, elapsedMs } = await page.evaluate(() => ({
+      after: JSON.parse(JSON.stringify(window.flowTestRuntime.globals().$store.state)),
+      elapsedMs: performance.now() - window.flowClockStartedAt
+    }));
+    assert(saved - after.timerTime <= Math.ceil(elapsedMs / 1000),
+      `Clock advanced ${saved - after.timerTime}s in ${elapsedMs}ms on ${path}`);
     assert.equal(after.timerDuration, before.timerDuration);
     // An empty login snapshot omits these keys. Vuex supplies defaults on reload.
     assert.deepEqual(after.bookmarkList, before.bookmarkList ?? []);
