@@ -3,10 +3,11 @@
     <BvnRow>
       <BvnCol cols="8" offset="2">
         <BvnCard>
-          <img
+          <font-awesome-icon
             id="profile-img"
-            src="//ssl.gstatic.com/accounts/ui/avatar_2x.png"
-            class="profile-img-card"
+            icon="user-circle"
+            class="profile-img-card text-secondary"
+            aria-hidden="true"
           />
           <div class="text-center">
             <h3>{{ $t("emailAuth.loginTitle") }}</h3>
@@ -63,11 +64,6 @@
   <!--
   <div class="col-md-12">
     <div class="card card-container">
-      <img
-        id="profile-img"
-        src="//ssl.gstatic.com/accounts/ui/avatar_2x.png"
-        class="profile-img-card"
-      />
       <form name="form" @submit.prevent="handleLogin">
         <div class="form-group">
           <label for="email">Email</label>

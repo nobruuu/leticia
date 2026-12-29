@@ -3,10 +3,11 @@
     <BvnRow>
       <BvnCol cols="8" offset="2">
         <BvnCard>
-          <img
+          <font-awesome-icon
             id="profile-img"
-            src="//ssl.gstatic.com/accounts/ui/avatar_2x.png"
-            class="profile-img-card"
+            icon="user-circle"
+            class="profile-img-card text-secondary"
+            aria-hidden="true"
           />
           <div class="text-center">
             <h3>{{ $t("emailAuth.registerTitle") }}</h3>

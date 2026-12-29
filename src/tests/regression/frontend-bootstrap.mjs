@@ -6,7 +6,14 @@ const base = process.env.FLOW_TEST_BASE_URL || 'http://localhost:3000';
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const context = await browser.newContext();
 const page = await context.newPage();
-const errors = [], warnings = [];
+const errors = [], warnings = [], externalImages = [];
+page.on('request', request => {
+  if (request.resourceType() !== 'image') return;
+  const url = new URL(request.url());
+  if (['http:', 'https:'].includes(url.protocol) && url.origin !== new URL(base).origin) {
+    externalImages.push(url.origin);
+  }
+});
 let blockedWrites = 0;
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => {
@@ -59,7 +66,13 @@ try {
   assert(current.components.includes('font-awesome-icon') && current.components.includes('v-select'));
   console.log('OK Vue 3 root, BootstrapVueNext navbar, Vuex restore, i18n and retained plugins');
   await navigate('/oauth'); assert.equal((await snapshot()).path, '/oauth');
+  await navigate('/register');
+  await page.waitForSelector('form[name="register-form"]');
+  await page.waitForSelector('svg#profile-img');
   await navigate('/login'); await page.waitForSelector('#input-password');
+  await page.waitForSelector('svg#profile-img');
+  assert.deepEqual(externalImages, [], 'Authentication must not request external images');
+  console.log('OK local avatars on registration and login');
   assert.equal((await snapshot()).path, '/login');
   const form = page.locator('form[name="login-form"]');
   const email = form.locator('input#login-email');
