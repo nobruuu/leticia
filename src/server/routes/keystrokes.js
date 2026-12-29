@@ -78,15 +78,13 @@ const storeKeystrokeBuffer = async (request, response, next) => {
   try {
     let keystrokeBuffer = request.body;
     
-    keystrokeBuffer.forEach(async ks => {
-      await Keystroke.create(ks);  
-    });
+    await Promise.all(keystrokeBuffer.map(ks => Keystroke.create(ks)));
 
     response.status(200).send({ status: 'Keystroke Buffer Saved!', timestamp: Date.now(), content: keystrokeBuffer });
   }
-  catch (err) {
-    consoleError(err);
-    response.status(500).send({ statusCode: 500, errorMsg: 'Error while storing Keystroke Buffer', errorObj: err });
+  catch {
+    consoleError('Error while storing Keystroke Buffer');
+    response.status(500).send({ statusCode: 500, errorMsg: 'Error while storing Keystroke Buffer' });
   }
 }
 

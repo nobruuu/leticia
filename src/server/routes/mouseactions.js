@@ -176,15 +176,13 @@ const storeMouseBuffer = async (request, response, next) => {
   try {
     let mouseBuffer = request.body;
     
-    mouseBuffer.forEach(async mact => {
-      await MouseAction.create(mact);  
-    });
+    await Promise.all(mouseBuffer.map(mact => MouseAction.create(mact)));
 
     response.status(200).send({ status: 'Mouse Buffer Saved!', timestamp: Date.now(), count: mouseBuffer.length });
   }
-  catch (err) {
-    consoleError(err);
-    response.status(500).send({ statusCode: 500, errorMsg: 'Error while storing Mouse Buffer', errorObj: err });
+  catch {
+    consoleError('Error while storing Mouse Buffer');
+    response.status(500).send({ statusCode: 500, errorMsg: 'Error while storing Mouse Buffer' });
   }
 }
 
