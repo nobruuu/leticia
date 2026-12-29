@@ -12,8 +12,13 @@ class Record {
   async save() { writes.push(this); }
 }
 class User extends Record {
-  static findOne() { return { exec: callback => callback(null, null) }; }
-  populate() { this.roles = [{ name: 'user' }]; return { execPopulate() {} }; }
+  static findOne() { return { exec: async () => null }; }
+  async populate(path) {
+    assert.equal(path, 'roles');
+    await Promise.resolve();
+    this.roles = [{ name: 'user' }];
+    return this;
+  }
 }
 class Credential extends Record {
   static findOne(filter) {
@@ -52,7 +57,9 @@ function signup(email, password) {
   return new Promise(resolve => {
     const res = {
       status(code) { this.code = code; return this; },
-      cookie() {},
+      cookie(name, value) {
+        if (name === 'jwt') assert.deepEqual(JSON.parse(value).roles, ['ROLE_USER']);
+      },
       send(body) { resolve([this.code, body]); }
     };
     verify.checkDuplicateUsername(req, res, () => verify.checkRolesExisted(req, res, () => register(req, res)));
@@ -70,4 +77,31 @@ const beforeFailure = writes.length;
 Credential.findOne = () => ({ exec: async () => { throw new Error('Lookup unavailable'); } });
 assert.deepEqual(await signup(email, 'first'), [500, { message: 'Authentication failed' }]);
 assert.equal(writes.length, beforeFailure);
+User.findOne = () => ({ exec: async () => ({ username: 'taken' }) });
+assert.equal((await signup(email, 'first'))[0], 400);
+User.findOne = () => ({ exec: async () => { throw new Error('Lookup unavailable'); } });
+assert.deepEqual(await signup(email, 'first'), [500, { message: 'Registration failed' }]);
+assert.equal(writes.length, beforeFailure);
 console.log('OK manual signup, duplicates, provider-only fixture and failed lookup (controlled IO)');
+
+const { default: auth } = await load('middlewares/authJWT.js');
+async function adminCheck() {
+  const res = {
+    status(code) { this.code = code; return this; },
+    send(body) { this.body = body; }
+  };
+  let calls = 0;
+  await auth.isAdmin({ userId: 'fixture-user' }, res, () => { calls++; });
+  return [res.code, calls];
+}
+
+User.findById = () => ({ exec: async () => null });
+assert.deepEqual(await adminCheck(), [403, 0]);
+User.findById = () => ({ exec: async () => ({ roles: ['role'] }) });
+db.role.find = () => ({ exec: async () => [{ name: 'user' }] });
+assert.deepEqual(await adminCheck(), [403, 0]);
+db.role.find = () => ({ exec: async () => [{ name: 'admin' }] });
+assert.deepEqual(await adminCheck(), [undefined, 1]);
+db.role.find = () => ({ exec: async () => { throw new Error('Lookup unavailable'); } });
+assert.deepEqual(await adminCheck(), [500, 0]);
+console.log('OK admin middleware, missing user, ordinary user and failed role lookup (controlled IO)');

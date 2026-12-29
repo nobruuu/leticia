@@ -67,7 +67,7 @@ export const register = async (req, res) => {
         await user.save();
       }
 
-      await user.populate('roles').execPopulate();
+      await user.populate('roles');
 
       let authorities = [];
   
@@ -125,7 +125,7 @@ export const register = async (req, res) => {
       await user.save();
     }
 
-    await user.populate('roles').execPopulate();
+    await user.populate('roles');
 
     let authorities = [];
 
@@ -169,12 +169,12 @@ export const login = async (req, res) => {
         return res.status(404).send({ message: 'User Not Found' });
       }
       else {
-        //await credential.populate('user').execPopulate();
-        //await credential.user.populate('roles').execPopulate();
+        //await credential.populate('user');
+        //await credential.user.populate('roles');
 
         let user = await User.findOne({ username: credential.username });
 
-        await user.populate('roles').execPopulate();
+        await user.populate('roles');
 
         let authorities = [];
 
@@ -221,8 +221,8 @@ export const login = async (req, res) => {
       return res.status(404).send({ message: 'User Not Found' });
     }
     else {
-      await credential.populate('user').execPopulate();
-      await credential.user.populate('roles').execPopulate();
+      await credential.populate('user');
+      await credential.user.populate('roles');
 
       let user = credential.user;
       let passwordIsValid = bcrypt.compareSync(req.body.password, credential.password);
@@ -281,12 +281,12 @@ export const googleLogin = async (req, res) => {
         return res.status(404).send({ message: 'User Not Found' });
       }
       else {
-        //await credential.populate('user').execPopulate();
-        //await credential.user.populate('roles').execPopulate();
+        //await credential.populate('user');
+        //await credential.user.populate('roles');
 
         let user = await User.findOne({ username: credential.username });
 
-        await user.populate('roles').execPopulate();
+        await user.populate('roles');
 
         let authorities = [];
 
@@ -344,7 +344,7 @@ export const googleLogin = async (req, res) => {
         await user.save();
       }
   
-      await user.populate('roles').execPopulate();
+      await user.populate('roles');
       
       let authorities = [];
   
@@ -404,12 +404,12 @@ export const facebookLogin = async (req, res) => {
         return res.status(404).send({ message: 'User Not Found' });
       }
       else {
-        //await credential.populate('user').execPopulate();
-        //await credential.user.populate('roles').execPopulate();
+        //await credential.populate('user');
+        //await credential.user.populate('roles');
 
         let user = await User.findOne({ username: credential.username });
         
-        await user.populate('roles').execPopulate();
+        await user.populate('roles');
 
         let authorities = [];
 
@@ -470,7 +470,7 @@ export const facebookLogin = async (req, res) => {
         await user.save();
       }
   
-      await user.populate('roles').execPopulate();
+      await user.populate('roles');
       
       let authorities = [];
   

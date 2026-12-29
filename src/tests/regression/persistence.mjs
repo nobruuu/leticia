@@ -34,12 +34,11 @@ async function main() {
   try {
     for (const url of [dataUrl, userUrl]) {
       const connection = mongoose.createConnection(url, {
-        useNewUrlParser: true, useUnifiedTopology: true, autoIndex: false,
+        autoCreate: false, autoIndex: false,
         serverSelectionTimeoutMS: timeout
       });
       connections.push(connection);
-      // Mongoose 5 connection is thenable; this does not migrate Mongoose.
-      await connection;
+      await connection.asPromise();
     }
     const [data, users] = connections;
     assert(!(data.db.databaseName === users.db.databaseName && data.host === users.host && data.port === users.port),

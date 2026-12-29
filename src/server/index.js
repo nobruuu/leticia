@@ -6,7 +6,7 @@ import passport from 'passport';
 import swaggerUi from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 
-import { dataDb, userDb } from './db.js';
+import { initializeDatabase } from './models/index.js';
 import * as Constants from './constants.js';
 import { openapiOptions } from './openapi.js';
 
@@ -54,6 +54,16 @@ if (Constants.enableFrontend) {
   app1.get('/', (req, res) => {
     res.sendFile(path.join(Constants.frontendPath, 'index.html'));
   });
+}
+
+// Both HTTP services need the databases and initial roles to be ready.
+try {
+  await initializeDatabase();
+  consoleLog('MongoDB databases ready');
+}
+catch {
+  consoleError('MongoDB initialization failed');
+  process.exit(1);
 }
 
 // Deploy LETICIA Application

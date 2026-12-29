@@ -24,7 +24,9 @@ const saveUserData = async (request, response, next) => {
     const userdata = request.body;
     const username = request.params.username;
 
-    await UserData.findOneAndUpdate({ username: username }, userdata, { new: true, upsert: true });
+    await UserData.findOneAndUpdate(
+      { username }, userdata, { returnDocument: 'after', upsert: true }
+    );
 
     response.status(200).send({ status: 'UserData Saved!', timestamp: Date.now(), username: username });
   }

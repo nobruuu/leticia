@@ -57,36 +57,19 @@ db.browserevent = BrowserEvent;
 
 db.ROLES = [ 'user', 'admin' ];
 
-const initial = async () => {
-  // dgacitua: Create Server configs
-  let trc = await ServerConfig.findOneAndUpdate({ configName: 'TaskRequestCount' }, { configName: 'TaskRequestCount' }, { new: true, upsert: true });
+export async function initializeDatabase() {
+  await Promise.all([dataDb.asPromise(), userDb.asPromise()]);
 
-  // dgacitua: Create roles
-  Role.estimatedDocumentCount((err, count) => {
-    if (!err && count === 0) {
-      new Role({
-        name: 'user'
-      }).save((err) => {
-        if (err) {
-          console.error('error', err);
-        }
+  // Preserve the assignment counter when restarting an existing study.
+  await ServerConfig.findOneAndUpdate(
+    { configName: 'TaskRequestCount' },
+    { $setOnInsert: { configName: 'TaskRequestCount', numberValue: 0 } },
+    { returnDocument: 'after', upsert: true }
+  );
 
-        console.log("Added 'user' to roles collection");
-      });
-
-      new Role({
-        name: 'admin'
-      }).save((err) => {
-        if (err) {
-          console.error('error', err);
-        }
-
-        console.log("Added 'admin' to roles collection");
-      });
-    }
-  });
-};
-
-initial();
+  if (await Role.estimatedDocumentCount() === 0) {
+    await Role.create(db.ROLES.map(name => ({ name })));
+  }
+}
 
 export default db;

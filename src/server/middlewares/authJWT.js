@@ -23,35 +23,19 @@ const verifyToken = (req, res, next) => {
   });
 };
 
-const isAdmin = (req, res, next) => {
-  User.findById(req.userId).exec((err, user) => {
-    if (err) {
-      res.status(500).send({ message: err });
-      return;
+const isAdmin = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.userId).exec();
+    const roles = user ? await Role.find({ _id: { $in: user.roles } }).exec() : [];
+    if (!roles.some(role => role.name === 'admin')) {
+      return res.status(403).send({ message: 'Require Admin Role!' });
     }
+  }
+  catch {
+    return res.status(500).send({ message: 'Role verification failed' });
+  }
 
-    Role.find(
-      {
-        _id: { $in: user.roles }
-      },
-      (err, roles) => {
-        if (err) {
-          res.status(500).send({ message: err });
-          return;
-        }
-
-        for (let i = 0; i < roles.length; i++) {
-          if (roles[i].name === 'admin') {
-            next();
-            return;
-          }
-        }
-
-        res.status(403).send({ message: 'Require Admin Role!' });
-        return;
-      }
-    );
-  });
+  next();
 };
 
 const authJwt = {

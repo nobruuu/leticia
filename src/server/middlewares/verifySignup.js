@@ -4,23 +4,19 @@ import db from '../models/index.js';
 const ROLES = db.ROLES;
 const User = db.user;
 
-const checkDuplicateUsername = (req, res, next) => {
+const checkDuplicateUsername = async (req, res, next) => {
   // User stores usernames. Manual signup checks the email in Credential.
-  User.findOne({
-    username: req.body.username
-  }).exec((err, user) => {
-    if (err) {
-      res.status(500).send({ message: 'Registration failed' });
-      return;
-    }
-
+  try {
+    const user = await User.findOne({ username: req.body.username }).exec();
     if (user) {
-      res.status(400).send({ message: "Failed! Username is already in use!" });
-      return;
+      return res.status(400).send({ message: 'Failed! Username is already in use!' });
     }
+  }
+  catch {
+    return res.status(500).send({ message: 'Registration failed' });
+  }
 
-    next();
-  });
+  next();
 };
 
 const checkRolesExisted = (req, res, next) => {

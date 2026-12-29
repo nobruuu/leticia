@@ -116,7 +116,12 @@ const getShuffledTasks = async (request, response, next) => {
 
     // dgacitua: New Algorithm (Round-Robin assignment)
     const rawTasks = await SearchTask.find();
-    const taskRequestNumber = (await ServerConfig.findOneAndUpdate({ configName: 'TaskRequestCount' }, { $inc: { numberValue: 1 }}, { new: true })).numberValue;
+    const counter = await ServerConfig.findOneAndUpdate(
+      { configName: 'TaskRequestCount' },
+      { $inc: { numberValue: 1 } },
+      { returnDocument: 'after' }
+    );
+    const taskRequestNumber = counter.numberValue;
     let t1 = rawTasks.slice(0, num);
     let t2 = permute(t1);
     let t3 = roundRobinAllocation(t2, taskRequestNumber);

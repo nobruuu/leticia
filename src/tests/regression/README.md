@@ -1,9 +1,10 @@
 # Pruebas de regresión
 
 Ejecutar desde `src/` con Node 24.24.0, las dependencias instaladas mediante
-`npm ci` y un entorno de prueba ya disponible. Los scripts no arrancan servicios,
+`npm ci` y un entorno de prueba ya disponible. Los scripts no levantan MongoDB ni Solr,
 no construyen artefactos y no ejecutan loaders. `npm test` requiere la
-aplicación y el corpus de regresión. Las pruebas de navegador requieren una
+aplicación y el corpus de regresión. La prueba de inicialización de Mongoose
+monta únicamente dos rutas en un puerto local efímero. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
 ## Cuerpos HTTP en entorno aislado
@@ -22,7 +23,7 @@ que los cuerpos vacíos y los de 10 MiB pasen al 404, que un byte adicional
 produzca 413 y que el JSON inválido produzca 400. Los rechazos pueden aparecer
 en el log de Express. Esta prueba no consulta MongoDB directamente.
 
-## Borrado de tareas y alta manual
+## Borrado de tareas, alta manual y roles
 
 Desde `src/`, estas pruebas ejecutan los manejadores con modelos simulados.
 No abren conexiones, crean cuentas reales ni borran tareas del servidor.
@@ -35,7 +36,10 @@ node --experimental-vm-modules tests/regression/signup-email.mjs
 La primera comprueba que borrar B conserva A y que un ID inexistente no
 elimina nada. La segunda cubre el alta manual, un correo repetido con la
 misma clave y con otra, una credencial exclusiva de proveedor y un fallo
-de consulta. En una base aislada, contrastar también los recuentos de
+de consulta. También verifica que el registro espere a cargar los roles y
+que el middleware de administración solo continúe con un administrador.
+Simula el usuario ya identificado, sin verificar la firma ni el contenido del JWT.
+En una base aislada, contrastar también los recuentos de
 `users`, `credentials` y `userdata` antes y después de cada rechazo.
 
 ## Respuestas de cuestionarios
@@ -105,11 +109,31 @@ Comprobar el smoke ampliado, los cinco documentos en MongoDB y Solr y la
 apertura desde la interfaz antes de usar el corpus. El smoke no realiza
 ninguno de estos cambios.
 
+## Inicialización de Mongoose y escrituras en bases desechables
+
+Desde `src/`, con un MongoDB desechable accesible en `127.0.0.1` desde
+el proceso de prueba. En Docker se puede compartir el espacio de red de un
+contenedor MongoDB aislado mediante `--network container:ID`. No publicar puertos.
+Usar solo el puerto del motor de prueba.
+
+```bash
+REGRESSION_ALLOW_WRITES=1 REGRESSION_MONGO_TEST_PORT=27017 \
+  node tests/regression/mongoose-init.mjs --write
+```
+
+El script genera dos nombres de base aleatorios y fija ambas URL antes de
+importar los modelos. Comprueba las credenciales separadas de los usuarios,
+los índices únicos, la carga de roles y que reinicializar conserve el contador.
+Monta únicamente las rutas de tareas y progreso en la interfaz local. Solicita
+una asignación y verifica en MongoDB el incremento y el orden registrado.
+Guarda las etapas 0 y 1 en el mismo registro de progreso. Los datos quedan en
+el motor desechable hasta retirar ese entorno.
+
 ## Identidad y persistencia (separadas del smoke)
 
 Usa Mongoose ya declarado en el proyecto, directamente con colecciones, sin importar
 modelos/conexiones del servidor ni crear índices. Las conexiones Mongo deben apuntar
-a las mismas dos bases que la API. Los scripts no cargan automáticamente `.env`.
+a las mismas dos bases que la API. El script `persistence.mjs` no carga automáticamente `.env`.
 
 Configurar en la shell (no guardar secretos en Git):
 
