@@ -11,7 +11,7 @@ For a quick deploy to test LETICIA's features, use the Docker deploy described b
 1. Clone this repository or download it as ZIP
 2. Install required dependencies ([Docker](#Docker-and-Docker-Compose))
 3. Open the `src/` directory on your local version of this repository
-    1. Copy `.env.example`, rename it as `.env` and edit the file to customize Environment Variables (if needed)
+    1. Copy `.env.example`, rename it as `.env` and set a private `JWT_KEY` (see below)
     2. Run `leticia-build.sh` to build the Docker image of LETICIA
     3. Run `leticia-up.sh` to run LETICIA as a Docker container
 4. Open the `extras/` directory on your local version of this repository
@@ -34,7 +34,7 @@ LETICIA is designed to run on GNU/Linux distributions. Previous versions were te
 
 1. Install the required dependencies (instructions are available below)
 2. Download or clone this repository
-3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and edit the file to customize Environment Variables (if needed)
+3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and set a private `JWT_KEY` (see below)
 4. On `src/` directory, run `npm ci` to install Node.js dependencies
 5. On `src/` directory, run `npm run dev` to start LETICIA in watch mode for development
 
@@ -48,7 +48,7 @@ This setup is recommended for quick-and-easy deploys on high-performance servers
 
 1. Install Docker and Docker Compose (instructions are available below)
 2. Download or clone this repository
-3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and edit the file to customize Environment Variables (if needed)
+3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and set a private `JWT_KEY` (see below)
 4. On `src/` directory, run `./leticia-build.sh` to download and generate all required dependencies
 5. On `src/` directory, run `./leticia-up.sh` to deploy LETICIA on background
 6. On `src/` directory, run `./leticia-down.sh` to stop running LETICIA
@@ -61,7 +61,7 @@ This setup uses less resources than the Docker option, but involves more steps a
 
 1. Install Node.js, MongoDB, and Solr (instructions are available below)
 2. Install PM2 globally for Node.js: `npm install -g pm2`
-3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and edit the file to customize Environment Variables (if needed)
+3. On LETICIA's repository `src/` directory, copy `.env.example`, rename it as `.env` and set a private `JWT_KEY` (see below)
 4. On `src/` directory, run `npm ci` and then run `npm run build`
 5. On `src/` directory, run LETICIA with PM2: `pm2 start ecosystem.config.js`, other actions that can be performed with PM2 to control the plaform on production are available on the [PM2 documentation](https://pm2.keymetrics.io/docs/usage/application-declaration/)
 
@@ -145,6 +145,12 @@ On project's `src/` directory, you can copy and rename the `.env.example` file t
 
 Backend variables are read at runtime. Vite includes public `VITE_*` variables in the frontend at build time. Keep private credentials in the backend environment.
 
+Set `JWT_KEY` before starting the server. Generate a random value once per deployment
+(e.g. `openssl rand -hex 32`) and keep it in the private runtime environment.
+The server rejects missing keys and values shorter than 32 bytes. Switching from
+the old built-in key or rotating the key requires renewed logins for protected routes.
+Compose reads `src/.env` at runtime and passes only public Vite options to the build.
+
 | Env Variable           | Default Value | Description                                       |
 |------------------------|---------------|---------------------------------------------------|
 | LETICIA_HOST           | localhost     | IP address or DNS domain where LETICIA is running |
@@ -161,7 +167,7 @@ Backend variables are read at runtime. Vite includes public `VITE_*` variables i
 | GOOGLE_CLIENT_SECRET   | empty         | Google SSO Login client secret                    |
 | FACEBOOK_CLIENT_ID     | empty         | Facebook SSO Login client id                      |
 | FACEBOOK_CLIENT_SECRET | empty         | Facebook SSO Login client secret                  |
-| JWT_KEY                | none          | String for JWT token generation                   |
+| JWT_KEY                | required      | Private signing key for server JWTs               |
 | LETICIA_PILOT_MODE     | false         | Toggles LETICIA's Pilot Mode                      |
 | CURRENT_SESSION_FLOW   | short         | Activity flow to run with new participants        |
 | ENABLE_FRONTEND        | true          | Toggles deploy of LETICIA's Frontend              |

@@ -23,7 +23,21 @@ services:
       - solr-precreate
       - ${INDEX_CORE:-leticia}
   webapp:
-    build: .
+    build:
+      context: .
+      args:
+        - VITE_LETICIA_HOST
+        - VITE_LETICIA_PORT
+        - VITE_LETICIA_PROTOCOL
+        - VITE_LETICIA_PILOT_MODE
+        - VITE_ENABLE_GOOGLE_LOGIN
+        - VITE_ENABLE_FACEBOOK_LOGIN
+        - VITE_ENABLE_EMAIL_LOGIN
+        - VITE_LETICIA_LOCALE
+        - VITE_CURRENT_SESSION_FLOW
+        - VITE_NODE_ENV
+    env_file:
+      - .env
     image: dgacitua/leticia
     restart: on-failure
     networks:

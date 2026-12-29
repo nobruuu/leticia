@@ -47,7 +47,8 @@ elimina nada. La segunda cubre el alta manual, un correo repetido con la
 misma clave y con otra, una credencial exclusiva de proveedor y un fallo
 de consulta. También verifica que el registro espere a cargar los roles y
 que el middleware de administración solo continúe con un administrador.
-Simula el usuario ya identificado, sin verificar la firma ni el contenido del JWT.
+Verifica el JWT emitido en el alta con una clave efímera, la identidad en `data.id`
+y el rechazo de tokens ausentes, vencidos, con otra firma o identidad inválida.
 En una base aislada, contrastar también los recuentos de
 `users`, `credentials` y `userdata` antes y después de cada rechazo.
 

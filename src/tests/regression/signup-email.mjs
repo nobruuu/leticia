@@ -1,17 +1,23 @@
 // From src/: node --experimental-vm-modules tests/regression/signup-email.mjs
 // Exercise the manual signup chain without initializing server databases or providers.
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { readFile } from 'node:fs/promises';
 import { SourceTextModule, SyntheticModule } from 'node:vm';
 
 const email = 'signup-test@leticia.invalid';
 const credentials = [{ email: 'provider@leticia.invalid', provider: 'fixture' }];
 const writes = [];
+const secret = randomBytes(32).toString('hex');
+const userId = '1234567890abcdef12345678';
+let signupToken;
 class Record {
   constructor(fields) { Object.assign(this, fields); }
   async save() { writes.push(this); }
 }
 class User extends Record {
+  _id = userId;
   static findOne() { return { exec: async () => null }; }
   async populate(path) {
     assert.equal(path, 'roles');
@@ -34,12 +40,12 @@ const db = {
 };
 const mocks = {
   '../models/index.js': { default: db },
-  '../config/auth.js': { default: {} },
+  '../config/auth.js': { default: { secret } },
   '../constants.js': {},
   '../sessionFlow.js': { selectSessionFlow: () => ({}) },
   '../utils.js': { consoleError() {} },
   'human-readable-random-string': { default: () => 'fixture-user' },
-  jsonwebtoken: { default: { sign: () => 'fixture-token' } },
+  jsonwebtoken: { default: jwt },
   bcryptjs: { default: { hashSync: value => 'fixture-' + value, compareSync: (value, digest) => digest === 'fixture-' + value } }
 };
 async function load(file) {
@@ -58,7 +64,11 @@ function signup(email, password) {
     const res = {
       status(code) { this.code = code; return this; },
       cookie(name, value) {
-        if (name === 'jwt') assert.deepEqual(JSON.parse(value).roles, ['ROLE_USER']);
+        if (name === 'jwt') {
+          const data = JSON.parse(value);
+          assert.deepEqual(data.roles, ['ROLE_USER']);
+          signupToken = data.accessToken;
+        }
       },
       send(body) { resolve([this.code, body]); }
     };
@@ -85,6 +95,21 @@ assert.equal(writes.length, beforeFailure);
 console.log('OK manual signup, duplicates, provider-only fixture and failed lookup (controlled IO)');
 
 const { default: auth } = await load('middlewares/authJWT.js');
+function identify(token) {
+  const req = { headers: { 'x-access-token': token } };
+  return new Promise(resolve => {
+    const res = { status: code => ({ send: () => resolve(code) }) };
+    auth.verifyToken(req, res, () => resolve(req.userId));
+  });
+}
+assert.equal(await identify(signupToken), userId);
+assert.equal(await identify(), 403);
+assert.equal(await identify(jwt.sign({ id: userId }, secret)), 401);
+assert.equal(await identify(jwt.sign({ data: { id: 'invalid' } }, secret)), 401);
+assert.equal(await identify(jwt.sign({ data: { id: userId } }, randomBytes(32))), 401);
+assert.equal(await identify(jwt.sign({ data: { id: userId } }, secret, { expiresIn: -1 })), 401);
+console.log('OK signup JWT identity, missing token, malformed identity, wrong key and expiration');
+
 async function adminCheck() {
   const res = {
     status(code) { this.code = code; return this; },

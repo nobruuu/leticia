@@ -28,7 +28,7 @@ export const mongoUserDB = process.env.MONGODB_USER_DB || 'leticia-user';
 export const mongoDataUrl = process.env.MONGODB_DATA_URL || `mongodb://${mongoHost}:${mongoPort}/${mongoDataDB}`;
 export const mongoUserUrl = process.env.MONGODB_USER_URL || `mongodb://${mongoHost}:${mongoPort}/${mongoUserDB}`;
 
-export const jwtKey = process.env.JWT_KEY || 'none';
+export const jwtKey = process.env.JWT_KEY;
 export const googleClientId = process.env.GOOGLE_CLIENT_ID || '';
 export const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET || '';
 export const facebookClientId = process.env.FACEBOOK_CLIENT_ID || '';

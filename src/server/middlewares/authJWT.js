@@ -14,11 +14,12 @@ const verifyToken = (req, res, next) => {
     return res.status(403).send({ message: 'No token provided!' });
   }
 
-  jwt.verify(token, config.secret, (err, decoded) => {
-    if (err) {
+  jwt.verify(token, config.secret, { algorithms: ['HS256'] }, (err, decoded) => {
+    const id = decoded?.data?.id;
+    if (err || typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) {
       return res.status(401).send({ message: 'Unauthorized!' });
     }
-    req.userId = decoded.id;
+    req.userId = id;
     next();
   });
 };

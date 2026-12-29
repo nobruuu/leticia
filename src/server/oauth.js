@@ -5,6 +5,7 @@ import PassportJwt from 'passport-jwt';
 import PassportGoogle from 'passport-google-oauth20';
 import PassportFacebook from 'passport-facebook';
 
+import config from './config/auth.js';
 import * as Constants from './constants.js';
 import { checkUser } from './controllers/auth.js';
 
@@ -16,7 +17,8 @@ const FacebookStrategy = PassportFacebook.Strategy;
 const passportAgent = passport;
 const opts = {};
 
-opts.secretOrKey = Constants.jwtKey;
+opts.secretOrKey = config.secret;
+opts.algorithms = ['HS256'];
 
 opts.jwtFromRequest = (req) => {
   let token = null;

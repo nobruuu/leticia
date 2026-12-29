@@ -1,6 +1,7 @@
-// Adapted from https://bezkoder.com/node-js-mongodb-auth-jwt/
-const authConfig = {
-  secret: 'leticia-secret-key'
+import { jwtKey } from '../constants.js';
+
+if (!jwtKey || Buffer.byteLength(jwtKey.trim()) < 32) {
+  throw new Error('Set a private JWT_KEY of at least 32 bytes in the server environment');
 }
 
-export default authConfig;
+export default { secret: jwtKey };

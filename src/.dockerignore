@@ -37,3 +37,8 @@ build/
 /assets/
 /server/assets/*
 !/server/assets/.gitkeep
+
+# Server secrets are only supplied to the running webapp.
+.env
+.env.*
+!.env.example

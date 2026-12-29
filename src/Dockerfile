@@ -11,7 +11,16 @@ FROM base AS builder
 COPY [ "package.json", "package-lock.json", ".babelrc", "./" ]
 RUN npm install
 COPY . .
-RUN cp -n .env.example .env
+ARG VITE_LETICIA_HOST
+ARG VITE_LETICIA_PORT
+ARG VITE_LETICIA_PROTOCOL
+ARG VITE_LETICIA_PILOT_MODE
+ARG VITE_ENABLE_GOOGLE_LOGIN
+ARG VITE_ENABLE_FACEBOOK_LOGIN
+ARG VITE_ENABLE_EMAIL_LOGIN
+ARG VITE_LETICIA_LOCALE
+ARG VITE_CURRENT_SESSION_FLOW
+ARG VITE_NODE_ENV
 RUN npm run build
 
 # Release
@@ -22,7 +31,6 @@ RUN groupmod -g 3000 node \
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/.env ./.env
 
 EXPOSE 3000
 EXPOSE 3001
