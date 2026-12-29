@@ -6,7 +6,8 @@ import { SourceTextModule, SyntheticModule } from 'node:vm';
 
 for (const [file, path, model] of [
   ['keystrokes', '/', 'Keystroke'],
-  ['mouseactions', '/buffer', 'MouseAction']
+  ['mouseactions', '/buffer', 'MouseAction'],
+  ['browserevents', '/buffer', 'BrowserEvent']
 ]) {
   test(file + ' acknowledges only confirmed batches', async () => {
     const handlers = new Map();
@@ -36,8 +37,14 @@ for (const [file, path, model] of [
     };
     const send = handlers.get(path);
     const body = [{ i: 1 }, { i: 2 }];
+    const before = Date.now();
     const pending = send({ body }, res);
-    assert.deepEqual(writes.map(w => w.event), body);
+    if (model === 'BrowserEvent') {
+      assert.deepEqual(writes.map(w => w.event.i), [1, 2]);
+      for (const { event } of writes) assert(event.serverTimestamp >= before && event.serverTimestamp <= Date.now());
+    } else {
+      assert.deepEqual(writes.map(w => w.event), body);
+    }
     writes[1].resolve();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(responses.length, 0, 'Responded before the first write completed');

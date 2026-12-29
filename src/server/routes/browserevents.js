@@ -135,18 +135,16 @@ const storeEvent = async (request, response, next) => {
  */
 const storeEventBuffer = async (request, response, next) => {
   try {
-    let eventBuffer = request.body;
-    
-    eventBuffer.forEach(async evt => {
-      evt.serverTimestamp = Date.now();
-      await BrowserEvent.create(evt);  
-    });
+    const eventBuffer = request.body;
+    await Promise.all(eventBuffer.map(evt =>
+      BrowserEvent.create({ ...evt, serverTimestamp: Date.now() })
+    ));
 
     response.status(200).send({ status: 'Event Buffer Saved!', timestamp: Date.now(), count: eventBuffer.length });
   }
-  catch (err) {
-    consoleError(err);
-    response.status(500).send({ statusCode: 500, errorMsg: 'Error while storing Mouse Buffer', errorObj: err });
+  catch {
+    consoleError('Error while storing Event Buffer');
+    response.status(500).send({ statusCode: 500, errorMsg: 'Error while storing Event Buffer' });
   }
 }
 

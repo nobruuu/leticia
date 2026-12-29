@@ -36,12 +36,13 @@ que los cuerpos vacíos y los de 10 MiB pasen al 404, que un byte adicional
 produzca 413 y que el JSON inválido produzca 400. Los rechazos pueden aparecer
 en el log de Express. Esta prueba no consulta MongoDB directamente.
 
-## Confirmación de lotes de teclado y mouse
+## Confirmación de lotes de teclado, mouse y eventos del navegador
 
 Desde `src/`, ejecutar `node --experimental-vm-modules tests/regression/event-buffers.mjs`.
 La prueba retiene una escritura simulada y deja terminar otra. Las rutas
-`POST /v1/keystrokes` y `POST /v1/mouseactions/buffer` deben esperar ambas
-antes de responder 200. Un rechazo debe producir 500 sin exponer el error
+`POST /v1/keystrokes`, `POST /v1/mouseactions/buffer` y `POST /v1/events/buffer`
+deben esperar ambas antes de responder 200. En los eventos del navegador se
+verifica además la hora del servidor. Un rechazo debe producir 500 sin exponer el error
 interno. Cada evento se escribe por separado. Si uno falla, otros eventos
 del lote pueden quedar guardados.
 
