@@ -6,6 +6,8 @@ import passport from 'passport';
 import swaggerUi from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 
+import { createShutdown } from './shutdown.js';
+import { dataDb, userDb } from './db.js';
 import { initializeDatabase } from './models/index.js';
 import * as Constants from './constants.js';
 import { openapiOptions } from './openapi.js';
@@ -56,9 +58,38 @@ if (Constants.enableFrontend) {
   });
 }
 
+const servers = [];
+const shutdown = createShutdown(servers, [dataDb, userDb]);
+const ready = initializeDatabase();
+let stopping = false;
+
+async function stop() {
+  if (stopping) return;
+  stopping = true;
+  consoleLog('Stopping HTTP services');
+  // Leave time before Docker's normal 10 second stop deadline.
+  setTimeout(() => {
+    consoleError('Shutdown deadline exceeded');
+    process.exit(1);
+  }, 8000).unref();
+
+  try {
+    await ready;
+    await shutdown();
+    consoleLog('HTTP services and MongoDB connections closed');
+  }
+  catch {
+    consoleError('Service shutdown failed');
+    process.exitCode = 1;
+  }
+}
+
+process.on('SIGTERM', stop);
+process.on('SIGINT', stop);
+
 // Both HTTP services need the databases and initial roles to be ready.
 try {
-  await initializeDatabase();
+  await ready;
   consoleLog('MongoDB databases ready');
 }
 catch {
@@ -66,14 +97,11 @@ catch {
   process.exit(1);
 }
 
-// Deploy LETICIA Application
-app1.listen(port, '0.0.0.0', () => consoleLog(`LETICIA Web App deployed on port ${port}`));
-
-// Deploy OpenAPI documentation for LETICIA's API
-if (Constants.enableApiDocs) {
-  app2.use('/openapi', swaggerUi.serve, swaggerUi.setup(openapiSpec));
-  app2.listen(openapiPort, '0.0.0.0', () => consoleLog(`LETICIA's OpenAPI documentation deployed on port ${openapiPort}`));
+if (!stopping) {
+  servers.push(app1.listen(port, '0.0.0.0', () => consoleLog(`LETICIA Web App deployed on port ${port}`)));
+  if (Constants.enableApiDocs) {
+    app2.use('/openapi', swaggerUi.serve, swaggerUi.setup(openapiSpec));
+    servers.push(app2.listen(openapiPort, '0.0.0.0', () => consoleLog(`LETICIA's OpenAPI documentation deployed on port ${openapiPort}`)));
+  }
+  reportConfigStatus(Constants);
 }
-
-// Report LETICIA's config options
-reportConfigStatus(Constants);

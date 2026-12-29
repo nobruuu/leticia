@@ -61,12 +61,16 @@ case "$action" in
     ;;
   start)
     (($# <= 1)) || { echo 'Expected at most one BUILD_ID' >&2; exit 1; }
+    runtime=(python3 "$script_dir/runtime-container.py" --docker "$docker_bin"
+      --container "$container" --image "$runtime_id")
     if (($#)); then
       build_id=$1
       [[ "$build_id" =~ ^[A-Za-z0-9-]+$ ]] || { echo 'Invalid BUILD_ID' >&2; exit 1; }
       stage="/work/.reproducible/releases/$build_id"
       # Verify candidate before stopping the working application.
       run_builder --workdir "$stage" "$builder_id" node scripts/workspace.mjs verify
+      runtime+=(--activate)
+      "${runtime[@]}" --check
       "$docker_bin" stop "$container"
       if run_builder --workdir "$stage" "$builder_id" node scripts/workspace.mjs activate; then
         echo "Activated $build_id"
@@ -81,8 +85,7 @@ case "$action" in
     fi
     # Verify with the target runtime before replacing the stopped webapp container.
     run_builder --workdir /work "$runtime_id" node scripts/workspace.mjs verify
-    python3 "$script_dir/runtime-container.py" --docker "$docker_bin" \
-      --container "$container" --image "$runtime_id"
+    "${runtime[@]}"
     "$docker_bin" start "$container"
     "$docker_bin" exec --workdir /work "$container" node scripts/workspace.mjs verify
     ;;

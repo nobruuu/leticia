@@ -1,4 +1,4 @@
-"""Replace only the baseline webapp image; retain its stopped container/configuration."""
+"""Upgrade the webapp runtime while retaining the stopped container for recovery."""
 import argparse
 import json
 import os
@@ -11,20 +11,28 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ["docker", "container", "image"]:
         parser.add_argument("--" + key, required=True)
+    parser.add_argument("--activate", action="store_true")
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
     def docker(*options):
         return subprocess.check_output([args.docker, *options], text=True).strip()
 
     old = json.loads(docker("inspect", args.container))[0]
-    if old["Image"] == args.image:
-        print("Runtime image already matches target")
-        return
-    if old["State"]["Running"]:
-        raise SystemExit("Stop the webapp before changing its image")
     config, host = old["Config"], old["HostConfig"]
-    if config["WorkingDir"] != "/work" or config["Cmd"] != ["npm", "run", "docker-start"]:
-        raise SystemExit("Unexpected webapp command/workdir; refusing image replacement")
+    direct = ["node", "build/index.js"]
+    command = direct if args.activate else config["Cmd"]
+    if config["WorkingDir"] != "/work" or config["Cmd"] not in (["npm", "run", "docker-start"], direct):
+        raise SystemExit("Unexpected webapp command/workdir; refusing runtime replacement")
+    env = dict(item.split("=", 1) for item in config.get("Env", []))
+    if args.activate and len(env.get("JWT_KEY", "").strip().encode()) < 32:
+        raise SystemExit("Configure a private JWT_KEY of at least 32 bytes before activation")
+    if (old["Image"] == args.image and config["Cmd"] == command
+            and (not args.activate or env.get("NODE_ENV") == "production")):
+        print("Runtime already matches target")
+        return
+    if not args.check and old["State"]["Running"]:
+        raise SystemExit("Stop the webapp before changing its runtime")
     networks = old["NetworkSettings"]["Networks"]
     primary = host["NetworkMode"]
     if primary not in networks or len(config.get("Entrypoint") or []) > 1:
@@ -38,12 +46,16 @@ def main():
     image = json.loads(docker("image", "inspect", old["Image"]))[0]
     defaults = dict(item.split("=", 1) for item in image["Config"].get("Env", []))
     environment = []
-    for item in config.get("Env", []):
-        key, value = item.split("=", 1)
+    if command == direct:
+        env["NODE_ENV"] = "production"
+    for key, value in env.items():
         if defaults.get(key) != value:
+            item = f"{key}={value}"
             if "\n" in item or "\r" in item:
                 raise SystemExit("Multiline environment requires explicit handling")
             environment.append(item)
+    if args.check:
+        return
     backup = f"{args.container}-runtime-backup-{old['Id'][:12]}"
     with tempfile.TemporaryDirectory(prefix="leticia-runtime-") as directory:
         envfile = Path(directory) / "runtime.env"
@@ -74,7 +86,7 @@ def main():
 
         for alias in aliases(primary):
             create += ["--network-alias", alias]
-        create += [args.image, *config["Cmd"]]
+        create += [args.image, *command]
         docker("rename", args.container, backup)
         created = False
         try:
@@ -92,7 +104,7 @@ def main():
                 docker("rm", args.container)  # Stopped new container; never remove volumes.
             docker("rename", backup, args.container)
             raise
-    print(f"Runtime image replaced; previous container retained stopped as {backup}")
+    print(f"Runtime replaced; previous container retained stopped as {backup}")
 
 
 if __name__ == "__main__":

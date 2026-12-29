@@ -39,4 +39,5 @@ USER node
 
 VOLUME [ "/app/build/assets" ]
 
-CMD [ "npm", "run", "docker-start" ]
+ENV NODE_ENV=production
+CMD [ "node", "build/index.js" ]

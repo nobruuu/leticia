@@ -7,6 +7,19 @@ aplicación y el corpus de regresión. La prueba de inicialización de Mongoose
 monta únicamente dos rutas en un puerto local efímero. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
+## Apagado del servidor
+
+Desde `src/`, `python3 tests/regression/runtime-container.py` simula Docker para
+verificar el cambio de comando, la comprobación de la clave y la restauración
+del nombre anterior si falla la creación de la web.
+
+Desde `src/`, ejecutar `node --test tests/regression/shutdown.mjs`. Con servidores
+y conexiones simuladas se comprueban el orden de cierre, señales repetidas y
+fallos de desconexión. Para verificar el proceso real en aislamiento, enviar
+parte del cuerpo de un POST a `/v1/actions`, detener la web con SIGTERM y
+completar el cuerpo dentro del plazo. Comprobar HTTP 200, salida 0 y una sola
+acción en MongoDB tras el apagado. Repetir sin OpenAPI con SIGINT.
+
 ## Cuerpos HTTP en entorno aislado
 
 Con el servidor y una base desechable activos, ejecutar desde `src/`.

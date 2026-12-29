@@ -87,18 +87,26 @@ identificador arranca el workspace activo y conserva sus metadatos. Las copias
 permiten recuperar el workspace dentro del mismo volumen. Un backup externo
 protege contra la pérdida del volumen o de Docker Desktop.
 
-Antes de iniciar, se verifica también con la imagen runtime objetivo. Si su ID
-difiere del contenedor existente, `runtime-container.py` conserva ese contenedor
+Antes de iniciar, se verifica también con la imagen runtime objetivo. Si cambia el ID
+de imagen o el comando de arranque al activar un candidato, `runtime-container.py` conserva ese contenedor
 detenido con nombre `leticia-webapp-runtime-backup-ID` y crea únicamente la webapp
-con la imagen nueva. Conserva volumen, usuario, directorio, comando, puertos,
+con el runtime seleccionado. Conserva volumen, usuario, directorio, puertos,
 redes/aliases, variables personalizadas y política de reinicio del baseline.
 Los defaults de imagen NODE_VERSION/YARN_VERSION proceden de la imagen nueva.
 No muestra secretos: utiliza un env-file temporal con permisos 0600 que se elimina.
 Mongo y Solr no se recrean. Un fallo al crear el contenedor restaura el nombre
 anterior y mantiene la webapp detenida para no arrancar un runtime incompatible.
 Volver a Node 16 requiere restaurar también su workspace/node_modules desde backup.
-El comando sigue siendo `npm run docker-start`, que ejecuta `/work/build/index.js`.
-`start` sin BUILD_ID verifica y arranca la activación actual, sin reconstruirla.
+Con BUILD_ID, antes de detener la web se comprueba que su entorno incluya una
+`JWT_KEY` privada de al menos 32 bytes. El primer cambio desde la clave fija
+requiere volver a iniciar sesión para las rutas protegidas. Guárdala en el
+entorno del servidor, nunca en el archivo público de compilación.
+La activación usa `NODE_ENV=production` y `node build/index.js` directamente.
+SIGTERM y SIGINT detienen la admisión de peticiones en ambos puertos. Al
+terminar las peticiones en curso se cierran las dos conexiones MongoDB. El
+proceso sale con error si el cierre supera ocho segundos. Deja al menos diez
+segundos para `docker stop`.
+`start` sin BUILD_ID verifica y arranca la activación actual, sin reconstruirla ni cambiar su comando.
 No reconstruir por fuera de este procedimiento si se quiere conservar la evidencia:
 `verify` detecta cambios en fuentes, build y dependencias instaladas.
 
