@@ -531,5 +531,8 @@ Para comprobar la cancelación con Axios, Chromium retiene la petición de
 cancelada y los resultados reales de la segunda deben seguir visibles.
 
 El renderer controlado usa módulos experimentales de `node:vm` y la
-interacción completa con controles se comprueba en Chromium. El target legacy
-del build no certifica soporte para IE con Vue 3.
+interacción completa con controles se comprueba en Chromium. En producción
+se sirve una [única salida de módulos JavaScript](../../scripts/README.md#frontend-con-vue-3-nativo).
+El HTML generado debe cargar la entrada con `type="module"` y carecer de
+scripts `nomodule`. Comprueba también que el build limpio en
+`build/frontend/assets` no incluya archivos `*-legacy-*.js`.

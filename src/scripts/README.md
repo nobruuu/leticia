@@ -240,5 +240,16 @@ sin cambio de versión; no es un upgrade de esas versiones.
 El contrato de salida se conserva en `build/frontend`, servido por el mismo backend.
 `npm ci` usa la resolución estricta de peers del `.npmrc` versionado. Vue 3.5.45
 usa su runtime y compilador nativos. Bootstrap 5.3.9 y BootstrapVueNext 1.2.2
-aportan los estilos y componentes del frontend. Las versiones de Router, Vuex,
-i18n, Vite y sus plugins se conservan.
+aportan los estilos y componentes del frontend.
+
+En producción, [Vite](../vite.config.js) genera una única versión de la
+interfaz con módulos JavaScript. Se mantienen los objetivos de transformación
+de la salida moderna anterior (ES2020, Chrome 64, Edge 79, Firefox 67 y
+Safari 12) y el de CSS (Chrome 61). Estos valores orientan la compilación.
+Para decidir qué navegadores admitir en un estudio, comprueba el recorrido
+en las versiones que utilizarán los participantes.
+
+[Vue 3 excluye IE11](https://vuejs.org/about/faq.html#does-vue-support-ie11).
+Se retiró la segunda salida para ese navegador junto con el plugin que la
+generaba y Terser. Babel sigue compilando el servidor. El modo de desarrollo
+usa su [propia configuración](../vite.config.dev.js).
