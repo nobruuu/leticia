@@ -25,12 +25,27 @@ await context.route('**/v1/**', route => {
   blockedWrites++;
   return route.fulfill({ json: { message: 'Bootstrap test blocked experimental write' } });
 });
-await context.addInitScript(() => {
+// Plain JSON saved under the same key by vuex-persist 2.x. Omit some fields
+// intentionally to check that missing values still come from the store.
+const savedProgress = {
+  stageIndex: 0, hasAcceptedConsent: true,
+  tasks: [{ searchTaskId: 'task02' }, { searchTaskId: 'task01' }],
+  bookmarkList: [{ docId_s: 'doc01' }],
+  timerTime: 1768, timerStatus: 'paused'
+};
+await context.addInitScript(progress => {
   if (!localStorage.getItem('bootstrap-regression-seeded')) {
-    localStorage.setItem('leticia-vuex', JSON.stringify({ stageIndex: 0, hasAcceptedConsent: true }));
+    localStorage.setItem('leticia-vuex', JSON.stringify(progress));
     localStorage.setItem('bootstrap-regression-seeded', '1');
   }
-});
+}, savedProgress);
+async function checkProgress(accepted) {
+  const progress = await page.evaluate(keys => {
+    const state = document.getElementById('app').__vue_app__.config.globalProperties.$store.state;
+    return Object.fromEntries(keys.map(key => [key, state[key]]));
+  }, [...Object.keys(savedProgress), 'stages']);
+  assert.deepEqual(progress, { ...savedProgress, hasAcceptedConsent: accepted, stages: [] });
+}
 async function snapshot() {
   return page.evaluate(() => {
     const app = document.getElementById('app').__vue_app__;
@@ -59,6 +74,7 @@ try {
   let current = await snapshot();
   assert.equal(current.vue, '3.5.45'); assert.equal(current.native, true); assert.equal(current.mounted, true);
   assert.equal(current.path, '/'); assert.equal(current.stageIndex, 0); assert.equal(current.accepted, true);
+  await checkProgress(true);
   assert(current.title && current.title !== 'home.title');
   assert((await page.locator('#leticia-app').innerText()).includes(current.title));
   assert.equal(await page.locator('nav.navbar[data-bs-theme=dark]').count(), 1);
@@ -97,6 +113,8 @@ try {
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('leticia-vuex')).hasAcceptedConsent), false);
   await page.reload(); await page.waitForSelector('#input-password');
   current = await snapshot(); assert.equal(current.accepted, false); assert.equal(current.stageIndex, 0);
+  await checkProgress(false);
+  console.log('OK Vuex JSON: stage zero, task order, bookmark, paused timer and missing defaults preserved');
   assert.equal(errors.length, 0, [...new Set(errors.map(e => e.split('\n')[0]))].join('; ')); assert.equal(blockedWrites, 0);
   console.log('OK catch-all, Vuex localStorage write/reload, no fatal bootstrap exceptions, no experimental writes');
   console.log('Browser warnings:', JSON.stringify([...new Set(warnings)]));

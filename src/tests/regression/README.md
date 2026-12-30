@@ -468,7 +468,10 @@ validación HTML, los servicios importan Axios directamente e i18n conserva
 para comprobar el lifecycle; conserva todos los escenarios y assertions de flujo.
 `frontend-bootstrap.mjs` comprueba el build real en Chromium: root, navbar,
 plugins, rutas iniciales/login/catch-all, traducciones y restore/escritura/recarga
-de Vuex en localStorage. Bloquea POST experimentales y exige cero escrituras.
+de Vuex en localStorage. Parte de un JSON parcial con el formato de vuex-persist 2.x
+y verifica el índice cero, el orden de tareas, los favoritos, el reloj pausado y
+los valores iniciales que faltaban, antes y después de cambiar el consentimiento
+y recargar. Bloquea POST experimentales y exige cero escrituras.
 Usa Playwright externo con las mismas variables `FLOW_TEST_*` del browser test.
 
 Ejemplo con una imagen local que ya contenga Chromium/Playwright:
