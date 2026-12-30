@@ -385,6 +385,10 @@ flow1 mediante controles reales: guard/login, consentimiento, demographic,
 instrucciones y las dos tareas completas (ready/description/pretask/search,
 modal, documentos, bookmark/unbookmark, NASA-TLX/posttask), hasta End. La identidad
 de login y cookies es ficticia; no certifica autenticación remota ni escribe en Mongo.
+En el panel alterna inglés, español e inglés y comprueba el texto del botón y el
+porcentaje traducido. En el formulario demográfico cambia de región, verifica que
+se borre la ciudad anterior y selecciona la nueva con las flechas y Enter sin
+enviar el formulario antes de pulsar el botón.
 Comprueba las seis respuestas y score interceptados, estructura/URLs de Actions,
 bookmarks, snapshots finales y un máximo de un timer/buffer activo, con cleanup al
 terminar. Recarga Ready, búsqueda y visor, y comprueba que los segundos bajen

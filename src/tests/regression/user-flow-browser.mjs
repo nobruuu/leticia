@@ -118,6 +118,14 @@ export async function runUserFlow(browser, base, flow, tasks) {
     await expectPath('/user-hub'); assert.equal(postCount('/v1/auth/login'), 1);
     assert.equal((await state()).auth.user.username, user.username);
     assert.match(await page.locator('.progress').innerText(), /0%\s*completed/);
+    for (const [locale, label, progress] of [
+      ['es', 'Ir a la prueba', /0%\s*completado/],
+      ['en', 'Go to test', /0%\s*completed/]
+    ]) {
+      await page.evaluate(lang => { window.flowTestRuntime.root().$i18n.locale = lang; }, locale);
+      await page.getByRole('button', { name: label, exact: true }).waitFor();
+      assert.match(await page.locator('.progress').innerText(), progress);
+    }
     console.log('OK User flow: auth guard, native login validation, one API submission, translated progress');
     await page.locator('#leticia-content .btn-success').click(); await expectPath('/consent');
     const consentFrame = await page.locator('.ratio-16x9 iframe').boundingBox();
@@ -144,7 +152,12 @@ export async function runUserFlow(browser, base, flow, tasks) {
     await chooseSelect('input-city', 'Calama');
     await chooseSelect('input-region', 'Atacama');
     assert.equal(await missingSelection('input-city'), true);
-    await chooseSelect('input-city', 'Caldera');
+    const city = page.locator('#input-city input.vs__search');
+    await city.fill('Caldera');
+    await page.locator('#input-city [role="option"]').filter({ hasText: 'Caldera' }).waitFor();
+    await city.press('ArrowDown');
+    await city.press('Enter');
+    assert.equal(postCount('/v1/demographic'), 0, 'Selecting a city submitted the form');
     assert.equal(await page.locator('form').evaluate(el => el.checkValidity()), true);
     await capture('demographic');
     await page.locator('button[type=submit]').click(); await expectPath('/instructions');

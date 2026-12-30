@@ -66,7 +66,7 @@
     "useragent": "^2.3.0",
     "vue": "3.5.45",
     "vue-cookies": "^1.8.2",
-    "vue-i18n": "11.4.16",
+    "vue-i18n": "11.4.29",
     "vue-router": "5.5.1",
     "vue-select": "4.0.0-beta.6",
     "vuex": "4.1.0",
