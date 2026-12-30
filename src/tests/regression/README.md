@@ -7,6 +7,14 @@ aplicación y el corpus de regresión. La prueba de inicialización de Mongoose
 monta únicamente dos rutas en un puerto local efímero. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
+## Identificación del navegador
+
+Desde `src/`, ejecutar `node --test tests/regression/user-agent.mjs`.
+Prueba Firefox en Linux, Chrome en Windows, Safari móvil en iPhone y una cadena
+desconocida. Comprueba que se conserve la cadena original y que las etiquetas de
+navegador, sistema y dispositivo usen solo los datos disponibles. Si falta toda
+la información de una etiqueta, se guarda una cadena vacía.
+
 ## Descarga de documentos
 
 Desde `src/`, ejecutar

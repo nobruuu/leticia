@@ -1,10 +1,10 @@
 import Axios from 'axios';
-import { UAParser } from 'ua-parser-js';
 
 import { router } from '../modules/routes';
 import { store } from '../modules/store';
 
 import * as Constants from './Constants';
+import { userAgentFields } from './UserAgent';
 import { getNestedValue } from './Utils';
 
 const API_URL = `${Constants.backendApiUrl}`;
@@ -57,42 +57,16 @@ class ActionSenderService {
   }
 
   userLog(isLogin = true) {
-    let userAgent = navigator.userAgent;
-    let parsedUserAgent = UAParser(userAgent);
-
-    let message = {
+    const message = {
       username: this.username,
       type: isLogin ? 'Login' : 'Logout',
       ipAddress: '',
-      userAgent: userAgent,
-      device: `${parsedUserAgent.device.type} ${parsedUserAgent.device.vendor} ${parsedUserAgent.device.model}`,
-      operatingSystem: `${parsedUserAgent.os.name} ${parsedUserAgent.os.version}`,
-      browser: `${parsedUserAgent.browser.name} ${parsedUserAgent.browser.version}`,
+      ...userAgentFields(navigator.userAgent),
       clientTimestamp: Date.now(),
       details: {}
     };
 
     return Axios.post(API_URL + '/userlog', message);
-
-    /*
-    let message = {
-      username: this.username,
-      type: isLogin ? 'Login' : 'Logout',
-      source: 'UserLog',
-      url: router.currentRoute.value.fullPath,
-      clientTimestamp: Date.now(),
-      details: {
-        // dgacitua: Remember to split by whitespace when processing
-        ipAddress: '',
-        userAgent: userAgent,
-        device: `${parsedUserAgent.device.type} ${parsedUserAgent.device.vendor} ${parsedUserAgent.device.model}`,
-        operatingSystem: `${parsedUserAgent.os.name} ${parsedUserAgent.os.version}`,
-        browser: `${parsedUserAgent.browser.name} ${parsedUserAgent.browser.version}`
-      }
-    };
-
-    return Axios.post(API_URL + '/actions', message);
-    */
   }
 
   sendMouseAction(mouseAction) {

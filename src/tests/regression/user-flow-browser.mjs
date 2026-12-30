@@ -127,7 +127,7 @@ export async function runUserFlow(browser, base, flow, tasks) {
     assert.equal(login.userAgent, userAgent);
     assert.equal(login.browser, 'Chrome 130.0.0.0');
     assert.equal(login.operatingSystem, 'Windows 10');
-    assert.equal(typeof login.device, 'string');
+    assert.equal(login.device, '');
     const sessionCookies = ['jwt', 'userdata', 'sessionflow'];
     assert.equal((await context.cookies(base)).some(c => sessionCookies.includes(c.name)), false);
     assert.equal((await state()).auth.user.username, user.username);
