@@ -7,6 +7,17 @@ aplicación y el corpus de regresión. La prueba de inicialización de Mongoose
 monta únicamente dos rutas en un puerto local efímero. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
+## Descarga de documentos
+
+Desde `src/`, ejecutar
+`node --experimental-test-module-mocks --test tests/regression/document-download.mjs`.
+La prueba usa un servidor local en un puerto efímero y una carpeta temporal.
+Prueba la previsualización y la indexación de la misma página con acentos,
+un enlace, un formulario y una hoja de estilo que se descarga tras una
+redirección local. Compara el texto extraído, el HTML limpio y la referencia
+al CSS local. Simula las escrituras de MongoDB y Solr para comprobar qué
+datos recibe cada uno y que la previsualización no los modifique.
+
 ## Cliente de Solr
 
 Desde `src/`, ejecutar `node --test tests/regression/solr-index.mjs`. La prueba
