@@ -62,7 +62,7 @@
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^4.6.0",
     "tiny-timer": "^1.6.0",
-    "ua-parser-js": "^0.7.33",
+    "ua-parser-js": "0.7.42",
     "vue": "3.5.45",
     "vue-cookies": "^1.8.2",
     "vue-i18n": "11.4.29",
