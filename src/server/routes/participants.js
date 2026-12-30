@@ -1,5 +1,4 @@
 import express from 'express';
-import UserAgent from 'useragent';
 
 import { consoleError } from '../utils.js';
 
@@ -8,6 +7,7 @@ import { consoleError } from '../utils.js';
 const router = express.Router();
 
 /*
+// Historical handler only. Device information is recorded via /userlog.
 const storeParticipant = async (request, response, next) => {
   try {
     let participant = request.body;

@@ -4,7 +4,8 @@ import { installRuntimeHelpers, assertResourceErrors } from './browser-runtime.m
 // A separate, fresh browser user journey. Identity cookies and all mutations are
 // fixtures; forms, rules, search, documents, controls and router run the real build.
 export async function runUserFlow(browser, base, flow, tasks) {
-  const context = await browser.newContext();
+  const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+  const context = await browser.newContext({ userAgent });
   await installRuntimeHelpers(context);
   const page = await context.newPage();
   const errors = [], warnings = [], dialogs = [], writes = [], resourceErrors = [];
@@ -114,8 +115,21 @@ export async function runUserFlow(browser, base, flow, tasks) {
     assert.equal(postCount('/v1/auth/login'), 0, 'Invalid native login form submitted');
     await email.fill(user.email);
     assert.equal(await page.locator('form[name="login-form"]').evaluate(el => el.checkValidity()), true);
+    const loginLog = page.waitForResponse(res => new URL(res.url()).pathname === '/v1/userlog' && res.request().method() === 'POST');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expectPath('/user-hub'); assert.equal(postCount('/v1/auth/login'), 1);
+    await loginLog;
+    const logs = writes.filter(w => w.path === '/v1/userlog');
+    assert.equal(logs.length, 1);
+    const login = logs[0].body;
+    assert.equal(login.type, 'Login');
+    assert.equal(login.username, user.username);
+    assert.equal(login.userAgent, userAgent);
+    assert.equal(login.browser, 'Chrome 130.0.0.0');
+    assert.equal(login.operatingSystem, 'Windows 10');
+    assert.equal(typeof login.device, 'string');
+    const sessionCookies = ['jwt', 'userdata', 'sessionflow'];
+    assert.equal((await context.cookies(base)).some(c => sessionCookies.includes(c.name)), false);
     assert.equal((await state()).auth.user.username, user.username);
     assert.match(await page.locator('.progress').innerText(), /0%\s*completed/);
     for (const [locale, label, progress] of [

@@ -396,6 +396,9 @@ flow1 mediante controles reales: guard/login, consentimiento, demographic,
 instrucciones y las dos tareas completas (ready/description/pretask/search,
 modal, documentos, bookmark/unbookmark, NASA-TLX/posttask), hasta End. La identidad
 de login y cookies es ficticia; no certifica autenticación remota ni escribe en Mongo.
+Con un identificador de Chrome en Windows verifica que la interfaz consuma y
+borre las tres cookies de sesión y envíe una sola entrada de login a `/v1/userlog`
+con el navegador, el sistema y la cadena original.
 En el panel alterna inglés, español e inglés y comprueba el texto del botón y el
 porcentaje traducido. En el formulario demográfico cambia de región, verifica que
 se borre la ciudad anterior y selecciona la nueva con las flechas y Enter sin
