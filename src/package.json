@@ -60,7 +60,6 @@
     "passport-jwt": "^4.0.1",
     "sockjs": "^0.3.24",
     "sockjs-client": "^1.6.1",
-    "solr-client": "^0.9.0",
     "string-similarity": "^4.0.4",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^4.6.0",

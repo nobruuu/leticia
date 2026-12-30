@@ -7,6 +7,24 @@ aplicación y el corpus de regresión. La prueba de inicialización de Mongoose
 monta únicamente dos rutas en un puerto local efímero. Las pruebas de navegador requieren una
 instalación externa de Chromium y Playwright.
 
+## Cliente de Solr
+
+Desde `src/`, ejecutar `node --test tests/regression/solr-index.mjs`. La prueba
+monta la ruta real de Express y un índice HTTP simulado en puertos locales
+efímeros. Comprueba que la misma web responde después de un 503, JSON inválido
+y una desconexión. También comprueba el límite de espera, la consulta con
+caracteres reservados, la posición en la segunda página y el formato de las
+actualizaciones. No necesita MongoDB ni escribe en un índice real.
+
+Para comparar motores, restaurar el índice de referencia en un entorno aislado.
+Preparar el destino vacío con el mismo idioma y cargar el mismo texto, metadatos
+e identificadores en el orden del índice de referencia. Comparar en
+`GET /v1/search?q=...&p=1` el total, el orden, la ruta y el extracto completo para
+`javascript`, `event`, `mouseenter`, `keydown` y `leticianomatchesx`. Comprobar los
+empates tras la carga. El orden interno de Lucene puede cambiar al reindexar.
+Probar la segunda página con más de diez documentos en un core desechable.
+No ejecutar `extras/reindex.sh` contra el entorno habitual para esta prueba.
+
 ## Apagado del servidor
 
 Desde `src/`, `python3 tests/regression/runtime-container.py` simula Docker para

@@ -196,9 +196,10 @@ requiere una base desechable.
 
 El [parche de Express 4.22.3](https://github.com/expressjs/express/releases/tag/v4.22.3)
 permite compartir `qs` 6.16.3 entre Express y su `body-parser` 1.20.9.
-`path-to-regexp` ya estaba en 0.1.13. La copia de `qs` 6.5.3 sigue en la
-cadena independiente de `solr-client` y `request`. Para comprobar el árbol
-instalado, ejecutar `npm ls express body-parser qs --all` desde `src/`.
+`path-to-regexp` ya estaba en 0.1.13. Al pasar el adaptador de Solr a
+`fetch` de Node se retiraron `solr-client`, `request` y su copia de `qs` 6.5.3.
+Para comprobar el árbol instalado, ejecutar `npm ls express body-parser qs --all`
+desde `src/`.
 
 ## Historial de la actualización a Express 4.22.2
 
